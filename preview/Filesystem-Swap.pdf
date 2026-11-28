@@ -19,207 +19,273 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
 endobj
 7 0 obj
-<< /Length 1036 >>
+<< /Length 808 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 18 Tf 43 736 Td (Contents) Tj ET
-0.08 0.14 0.20 rg BT /F1 11 Tf 43 711 Td (1. Scope: paging store rather than filesystem) Tj ET
-0.08 0.14 0.20 rg BT /F1 11 Tf 43 695 Td (2. Page geometry and signatures) Tj ET
-0.08 0.14 0.20 rg BT /F1 11 Tf 43 679 Td (3. Modern header byte inventory) Tj ET
-0.08 0.14 0.20 rg BT /F1 11 Tf 43 663 Td (4. Worked capacity and page map) Tj ET
-0.08 0.14 0.20 rg BT /F1 11 Tf 43 647 Td (5. Legacy bitmap format and hibernation) Tj ET
-0.08 0.14 0.20 rg BT /F1 11 Tf 43 631 Td (6. Formatting, activation and defragmentation boundary) Tj ET
-0.08 0.14 0.20 rg BT /F1 11 Tf 43 615 Td (7. Implementation and qualification boundary) Tj ET
-0.08 0.14 0.20 rg BT /F1 11 Tf 43 599 Td (8. Validation and source references) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 1) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (Contents) Tj ET
+BT /F1 11 Tf 43 701 Td (1. Paging areas and ownership) Tj ET
+BT /F1 11 Tf 43 675 Td (2. Geometry and recognition) Tj ET
+BT /F1 11 Tf 43 649 Td (3. Version 1 header) Tj ET
+BT /F1 11 Tf 43 623 Td (4. Capacity and physical allocation) Tj ET
+BT /F1 11 Tf 43 597 Td (5. Historical bitmap layouts) Tj ET
+BT /F1 11 Tf 43 571 Td (6. Formatting and media maintenance) Tj ET
+BT /F1 11 Tf 43 545 Td (7. Header edits and recovery) Tj ET
+BT /F1 11 Tf 43 519 Td (8. Source and qualification) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   1) Tj ET
 endstream
 endobj
 8 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
 endobj
 9 0 obj
-<< /Length 1680 >>
+<< /Length 1319 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 15 Tf 43 736 Td (1. Scope: paging store rather than filesystem) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (Linux swap is a backing store for virtual-memory pages, not a hierarchical) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (filesystem. It has no directories, file names, inodes, native extent tree,) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (journal or persistent ordinary-file allocator. The historic SWAP-SPACE) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (signature identifies the obsolete bitmap-based version; SWAPSPACE2 identifies) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (the modern header with a bad-page list. A swap file inside a filesystem has an) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (outer filesystem allocation mapping, distinct from the inner swap header and) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (page offsets. The current reference uses Linux v6.12 include/linux/swap.h and) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (mm/swapfile.c. A valid header alone is not permission to activate a swap area.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 584 Td (Virtual-memory swapping predates Linux. The modern SWAPSPACE2 format evolved) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 570 Td (from the older bitmap header during the 1990s; hibernation image protocols are) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 556 Td (separate.) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 2) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (1. Paging areas and ownership) Tj ET
+BT /F1 11 Tf 43 697 Td (Linux uses a swap partition or a sequence of disk extents belonging to a swap file as) Tj ET
+BT /F1 11 Tf 43 681 Td (backing storage for memory pages. The area has one header at offset zero. The kernel) Tj ET
+BT /F1 11 Tf 43 665 Td (tracks live slot references in memory. Paths, directories, file permissions and file) Tj ET
+BT /F1 11 Tf 43 649 Td (extents belong to the outer filesystem when the area is a file. BOOT requires a file) Tj ET
+BT /F1 11 Tf 43 633 Td (namespace and therefore skips this hosted provider.) Tj ET
+BT /F1 11 Tf 43 606 Td (Virtual-memory paging predates Linux. Historical Linux swap areas used a bitmap of) Tj ET
+BT /F1 11 Tf 43 590 Td (usable pages. Later kernels introduced a versioned header with a last-page field and) Tj ET
+BT /F1 11 Tf 43 574 Td (a bad-page list. Hibernation temporarily gives the medium another identity so the) Tj ET
+BT /F1 11 Tf 43 558 Td (operating system can locate its saved memory image.) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   2) Tj ET
 endstream
 endobj
 10 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
 endobj
 11 0 obj
-<< /Length 1795 >>
+<< /Length 1286 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 15 Tf 43 736 Td (2. Page geometry and signatures) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (The swap header occupies the first memory-page-sized region of the area. Its) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (ten-byte ASCII signature sits at page_size-10, not always offset 4086. At 4096) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (bytes that offset is 4086; at 65536 it is 65526. Detect candidate page sizes using) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (bounded reads and validate version and geometry; do not infer the host page size) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (from an unrelated device sector size. Page 0 is reserved. Page n starts at) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (n*page_size relative to the swap area. For a swap file the host mapping must) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (translate this logical position to stable storage. Reject truncated headers and) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (arithmetic overflow.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 567 Td (Formatting counts whole pages. A trailing partial page stays untouched.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 553 Td (The inclusive 32-bit last-page field represents up to 2^32 whole pages.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 539 Td (On larger host sectors the formatter preserves adjacent bytes during) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 525 Td (signature retirement, unsigned header writes and signature publication.) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 3) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (2. Geometry and recognition) Tj ET
+BT /F1 11 Tf 43 697 Td (Probe considers page sizes of 4, 8, 16, 32 and 64 KiB that fit the partition. A ten-) Tj ET
+BT /F1 11 Tf 43 681 Td (byte signature ends the first page. For 4 KiB pages it starts at 4086. For 64 KiB it) Tj ET
+BT /F1 11 Tf 43 665 Td (starts at 65526. The host sector size governs I/O alignment. The swap page size) Tj ET
+BT /F1 11 Tf 43 649 Td (governs slot addressing. Slot n begins at n times the page size.) Tj ET
+BT /F1 11 Tf 43 622 Td (SWAPSPACE2 introduces the v1 header. SWAP-SPACE introduces the historical v0 bitmap.) Tj ET
+BT /F1 11 Tf 43 606 Td (Resume signatures S1SUSPEND, S2SUSPEND, ULSUSPEND, LINHIB0001 and the TuxOnIce marker) Tj ET
+BT /F1 11 Tf 43 590 Td (exclude ordinary inspection and maintenance. A destructive format is a separate,) Tj ET
+BT /F1 11 Tf 43 574 Td (explicit operation. The formatter counts complete pages and preserves any trailing) Tj ET
+BT /F1 11 Tf 43 558 Td (partial page.) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   3) Tj ET
 endstream
 endobj
 12 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
 endobj
 13 0 obj
-<< /Length 1381 >>
+<< /Length 2576 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 15 Tf 43 736 Td (3. Modern header byte inventory) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (The first 1024 bytes are reserved for boot/disklabel purposes. At 1024: 32-bit) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (version \(normally 1\); 1028 last usable page index; 1032 number of bad pages; 1036) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (16-byte UUID; 1052 16-byte volume label; 1068..1535 reserved/padding; bad-page list) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (begins at 1536 with 32-bit page indices. The magic is at page_size-10. Version 1) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (can be read in either byte order by detecting the swapped version and decoding all) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (numerical fields consistently; UUID and label bytes are not swapped as integers.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (Bound bad-page count by available space, reject duplicates and indices outside) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (1..last_page. A declared last_page must fit the actual backing area.) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 4) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (3. Version 1 header) Tj ET
+BT /F1 11 Tf 43 697 Td (Bytes 0 through 1023 are reserved for loaders and disklabels. Formatting preserves) Tj ET
+BT /F1 11 Tf 43 681 Td (these bytes except for a TuxOnIce marker explicitly displaced by reformatting. The) Tj ET
+BT /F1 11 Tf 43 665 Td (version at 1024, inclusive last page at 1028 and bad-page count at 1032 are 32-bit) Tj ET
+BT /F1 11 Tf 43 649 Td (integers in the producer's byte order. Read the value 1 in either order to select the) Tj ET
+BT /F1 11 Tf 43 633 Td (decoder.) Tj ET
+BT /F1 11 Tf 43 606 Td (The raw 16-byte UUID begins at 1036. The 16-byte label begins at 1052. A zero byte) Tj ET
+BT /F1 11 Tf 43 590 Td (ends a shorter label. The reserved area extends from 1068 through 1535. Bad page) Tj ET
+BT /F1 11 Tf 43 574 Td (numbers begin at 1536, each four bytes. Their count cannot exceed the whole entries) Tj ET
+BT /F1 11 Tf 43 558 Td (between 1536 and the signature. Every number must lie between one and the last page.) Tj ET
+BT /F1 11 Tf 43 542 Td (Independent writers may use any order. At least one usable data page must remain.) Tj ET
+BT /F1 11 Tf 43 515 Td (Formatting requests 16 bytes of host entropy and sets the UUID version and variant) Tj ET
+BT /F1 11 Tf 43 499 Td (bits. Offline maintenance accepts a replacement UUID, sixteen zeros to clear it, or a) Tj ET
+BT /F1 11 Tf 43 483 Td (label of up to 16 non-NUL bytes. Byte order applies only to integers. All unspecified) Tj ET
+BT /F1 11 Tf 43 467 Td (header bytes survive a metadata edit.) Tj ET
+0.10 0.30 0.41 rg
+BT /F2 12 Tf 43 354 Td (First 4096-byte page, schematic) Tj ET
+0.83 0.88 0.91 rg 43 314 113 25 re f
+0.08 0.14 0.20 rg
+BT /F2 9 Tf 47 323 Td (Boot / disklabel) Tj ET
+0.66 0.82 0.86 rg 157 314 94 25 re f
+0.08 0.14 0.20 rg
+BT /F2 9 Tf 161 323 Td (v1 fields) Tj ET
+0.85 0.89 0.92 rg 252 314 82 25 re f
+0.08 0.14 0.20 rg
+BT /F2 9 Tf 256 323 Td (Reserved) Tj ET
+0.71 0.84 0.77 rg 335 314 142 25 re f
+0.08 0.14 0.20 rg
+BT /F2 9 Tf 339 323 Td (Bad-page indices) Tj ET
+0.93 0.82 0.67 rg 478 314 73 25 re f
+0.08 0.14 0.20 rg
+BT /F2 9 Tf 482 323 Td (Signature) Tj ET
+BT /F1 10 Tf 43 300 Td (0) Tj ET
+BT /F1 10 Tf 157 300 Td (1024) Tj ET
+BT /F1 10 Tf 252 300 Td (1068) Tj ET
+BT /F1 10 Tf 335 300 Td (1536) Tj ET
+BT /F1 10 Tf 478 300 Td (4086) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   4) Tj ET
 endstream
 endobj
 14 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
 endobj
 15 0 obj
-<< /Length 1378 >>
+<< /Length 1455 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 15 Tf 43 736 Td (4. Worked capacity and page map) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (For an area of 256 MiB with 4096-byte pages, total page slots are 65536; last page) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (index is 65535. With no bad pages the maximum usable storage is 65535 pages,) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (268431360 bytes. With valid bad-page indices 7 and 500, 65533 pages remain. Index) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (500 begins at byte 2048000. This is structural capacity, not live free capacity.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (The kernel may impose a lower maximum based on swap-entry encoding. The runtime) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (swap_map tracks per-slot use, references and special states; ordinary page) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (allocation state is not stored as a modern on-disk persistent bitmap. An offline) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (utility cannot infer which residual bytes belong to currently live processes.) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 5) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (4. Capacity and physical allocation) Tj ET
+BT /F1 11 Tf 43 697 Td (For 256 MiB and 4096-byte pages there are 65536 slots. Slot zero contains the header.) Tj ET
+BT /F1 11 Tf 43 681 Td (With no bad pages, 65535 slots supply 268431360 bytes. Marking slots 7 and 500 bad) Tj ET
+BT /F1 11 Tf 43 665 Td (leaves 65533 usable slots. Slot 500 begins at byte 2048000. The inclusive v1 last-) Tj ET
+BT /F1 11 Tf 43 649 Td (page field accommodates up to 2^32 complete slots. Kernel activation limits can be) Tj ET
+BT /F1 11 Tf 43 633 Td (lower.) Tj ET
+BT /F1 11 Tf 43 606 Td (The physical map marks the header, bad pages and space beyond the declared area) Tj ET
+BT /F1 11 Tf 43 590 Td (reserved. An exclusive inactive binding reports usable slots free. A shared reader) Tj ET
+BT /F1 11 Tf 43 574 Td (reports their live status unknown. Defragmenter consumes these byte ranges through) Tj ET
+BT /F1 11 Tf 43 558 Td (Common V2. A raw swap area contains no files for relocation. Relocating a swap file's) Tj ET
+BT /F1 11 Tf 43 542 Td (outer extents requires deactivation and the outer filesystem's own relocation) Tj ET
+BT /F1 11 Tf 43 526 Td (operation.) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   5) Tj ET
 endstream
 endobj
 16 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 17 0 R >>
 endobj
 17 0 obj
-<< /Length 1475 >>
+<< /Length 1775 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 15 Tf 43 736 Td (5. Legacy bitmap format and hibernation) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (Old SWAP-SPACE stores a page-availability bitmap in the first page before its) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (signature; available page bits identify usable slots and page 0 is excluded. Its) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (representable capacity is constrained by the header bitmap. Do not confuse it with) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (the modern version-1 bad-page list. The little-endian v0 layout) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (is verified against an amd64 Debian Etch mkswap header. Bit 31 selects v0.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (Suspend-to-disk can replace the ordinary signature with a resume marker and store a) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (memory image. Such an area may have recovery significance; do not overwrite or) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (reformat it on the assumption that its ordinary swap signature is absent.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 594 Td (Hibernation image layout is a separate versioned protocol.) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 6) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (5. Historical bitmap layouts) Tj ET
+BT /F1 11 Tf 43 697 Td (For slot n, begin at byte n / 8 and select bit n modulo 8. On little-endian producers) Tj ET
+BT /F1 11 Tf 43 681 Td (the byte address is unchanged. For big-endian 32-bit words XOR the byte address with) Tj ET
+BT /F1 11 Tf 43 665 Td (3. For big-endian 64-bit words XOR it with 7. Exclude the ten signature bytes and all) Tj ET
+BT /F1 11 Tf 43 649 Td (slots beyond the container. Bit zero must be clear. A set bit makes the slot usable.) Tj ET
+BT /F1 11 Tf 43 633 Td (The highest usable slot bounds the managed area.) Tj ET
+BT /F1 11 Tf 43 606 Td (Some bitmaps satisfy more than one word layout. Recognition returns the page size) Tj ET
+BT /F1 11 Tf 43 590 Td (with the v0 and ambiguity bits set. Inspection or mutation then needs the known) Tj ET
+BT /F1 11 Tf 43 574 Td (producer layout. Generic software must preserve this ambiguity. For example, physical) Tj ET
+BT /F1 11 Tf 43 558 Td (byte zero, bit one denotes slot 1 for little-endian words, slot 25 for big-endian) Tj ET
+BT /F1 11 Tf 43 542 Td (32-bit words and slot 57 for big-endian 64-bit words.) Tj ET
+BT /F1 11 Tf 43 515 Td (The legacy layout has no independent length, UUID or label. Resizing rejects a final) Tj ET
+BT /F1 11 Tf 43 499 Td (slot that the bitmap cannot mark usable. Retiring the highest usable slot lowers the) Tj ET
+BT /F1 11 Tf 43 483 Td (inferred end. An interior clear bit remains unavailable across an ordinary resize.) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   6) Tj ET
 endstream
 endobj
 18 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 19 0 R >>
 endobj
 19 0 obj
-<< /Length 1535 >>
+<< /Length 2048 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 15 Tf 43 736 Td (6. Formatting, activation and defragmentation boundary) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (Formatting writes coherent page geometry, version, UUID/label, bad-page list and) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (signature; it is not allocation of files or a secure erase of prior pages. Verify) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (exclusive inactive ownership before any write. Native swapon builds runtime mapping) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (and may refuse unsuitable backing files, holes, changing extents or unsupported CoW) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (layouts. A swapfile must be deactivated before relocating its outer filesystem) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (extents. A raw swap partition has no persistent file fragmentation to repair and) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (must not advertise ordinary defragmentation, file creation or directory) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (enumeration. Active pages must never be moved by an offline formatter. Keep live) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 594 Td (kernel state, on-disk header geometry and host filesystem ownership separate.) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 7) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (6. Formatting and media maintenance) Tj ET
+BT /F1 11 Tf 43 697 Td (Common V2 enumerates 25 format choices. Each of the five page sizes supports v1 in) Tj ET
+BT /F1 11 Tf 43 681 Td (both byte orders and v0 in all three word layouts. The default is v1 little-endian) Tj ET
+BT /F1 11 Tf 43 665 Td (with 4 KiB pages. The format catalogue supplies each input variant, expected probe) Tj ET
+BT /F1 11 Tf 43 649 Td (results, geometry, label support and optional read-screening flag. Files reads these) Tj ET
+BT /F1 11 Tf 43 633 Td (choices from the installed module.) Tj ET
+BT /F1 11 Tf 43 606 Td (A writable host must hold an exclusive inactive lease and provide a durable flush.) Tj ET
+BT /F1 11 Tf 43 590 Td (Optional screening reads complete candidate pages and retries an I/O failure before) Tj ET
+BT /F1 11 Tf 43 574 Td (recording a defective slot in the native table or bitmap. Failure in the header, an) Tj ET
+BT /F1 11 Tf 43 558 Td (exhausted table or loss of the last usable slot stops publication. The formatter) Tj ET
+BT /F1 11 Tf 43 542 Td (withdraws prior identities, writes and verifies the unsigned header, then publishes) Tj ET
+BT /F1 11 Tf 43 526 Td (and verifies the native signature.) Tj ET
+BT /F1 11 Tf 43 499 Td (Label changes, UUID changes, resize, repair and retirement use the recovery protocol) Tj ET
+BT /F1 11 Tf 43 483 Td (on the following page. Trim accepts only an aligned range entirely within an) Tj ET
+BT /F1 11 Tf 43 467 Td (available run on an exclusive host with discard support. It preserves the header,) Tj ET
+BT /F1 11 Tf 43 451 Td (retired slots and partition tail. The host kernel controls activation, priority,) Tj ET
+BT /F1 11 Tf 43 435 Td (discard policy during paging and live memory ownership.) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   7) Tj ET
 endstream
 endobj
 20 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 21 0 R >>
 endobj
 21 0 obj
-<< /Length 2171 >>
+<< /Length 2103 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 15 Tf 43 736 Td (7. Implementation and qualification boundary) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (At historical revision 74ea959c903c the hosted interface declared probe and format,) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (deliberately not mount, stat, list or file reads. BOOT must refuse a paging area as) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (an operating-system namespace. Formatting requires inactive exclusive media and) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (must not erase resume data by accident.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 640 Td (Common V2 is the independent provider interface:) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 626 Td (https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/FILESYSTEM_COMMON_) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 612 Td (ABI_V2.md . Negotiate real operation masks and media profiles. Use bounded host) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 598 Td (I/O, exclusive unmounted ownership and durable flush for mutation; distinguish) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 584 Td (unsupported, corrupt, I/O and stale-handle results. Test Media and Defragmenter use) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 570 Td (the same engine only for supported operations. Hosted, freestanding, BOOT, kernel,) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 556 Td (recovery and package qualification are independent. Current capability and release) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 542 Td (status belongs to the repository README and exact-source qualification records;) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 528 Td (historical evidence is not a current status claim.) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 504 Td (Historical source or test reference:) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 490 Td (https://github.com/Infiltrator-Projects/Filesystem-Swap/tree/74ea959c903c .) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 8) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (7. Header edits and recovery) Tj ET
+BT /F1 11 Tf 43 697 Td (An offline edit first validates the original header. It borrows a data slot usable in) Tj ET
+BT /F1 11 Tf 43 681 Td (both the old and new layouts and saves the original header body there. The backup) Tj ET
+BT /F1 11 Tf 43 665 Td (trailer carries SUndo1 and a CRC32 covering the page size, slot, native signature and) Tj ET
+BT /F1 11 Tf 43 649 Td (body. The provider flushes and reads back the backup before changing the signature.) Tj ET
+BT /F1 11 Tf 43 622 Td (A lowercase r at the start of the signature marks a complete primary body. While in) Tj ET
+BT /F1 11 Tf 43 606 Td (that state the provider writes the four-byte little-endian undo slot locator. It) Tj ET
+BT /F1 11 Tf 43 590 Td (flushes a change to t before replacing the primary body. The final five native) Tj ET
+BT /F1 11 Tf 43 574 Td (signature bytes identify the original revision throughout. After validating the) Tj ET
+BT /F1 11 Tf 43 558 Td (complete edited body, it returns to r, restores the native signature and flushes. A) Tj ET
+BT /F1 11 Tf 43 542 Td (successful edit also restores the borrowed slot's previous contents.) Tj ET
+BT /F1 11 Tf 43 515 Td (After interruption, explicit repair validates the remaining evidence. State r) Tj ET
+BT /F1 11 Tf 43 499 Td (republishes a structurally valid primary body. State t requires a valid undo slot and) Tj ET
+BT /F1 11 Tf 43 483 Td (checksum before restoration. An unrecognisable body or mismatched checksum stops) Tj ET
+BT /F1 11 Tf 43 467 Td (recovery. Duplicate v1 bad-page entries can be removed without losing defect) Tj ET
+BT /F1 11 Tf 43 451 Td (information. An out-of-range entry has no uniquely recoverable value. A second writer) Tj ET
+BT /F1 11 Tf 43 435 Td (to the same host binding receives BUSY.) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   8) Tj ET
 endstream
 endobj
 22 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 23 0 R >>
 endobj
 23 0 obj
-<< /Length 1517 >>
+<< /Length 2189 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
-1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
-BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
-0.08 0.14 0.20 rg BT /F2 15 Tf 43 736 Td (8. Validation and source references) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (Pinned definitions:) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (https://github.com/torvalds/linux/blob/v6.12/include/linux/swap.h ; validation:) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (https://github.com/torvalds/linux/blob/v6.12/mm/swapfile.c . Independent format) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (fixtures: util-linux mkswap and swaplabel) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (\(https://github.com/util-linux/util-linux\). Test multiple page sizes, swapped byte) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (order, invalid version, truncated area, oversized last page, duplicate/out-of-range) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (bad pages, arbitrary residual content and missing or nonstandard signature. Verify) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (header bytes, capacity and no writes during probe. Do not activate test media) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 594 Td (containing unknown or sensitive memory images. Runtime allocation and hibernation) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 580 Td (recovery are separate kernel functions.) Tj ET
-0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 9) Tj ET
+1 1 1 rg
+BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
+BT /F2 22 Tf 43 784 Td (Linux swap technical reference) Tj ET
+0.08 0.14 0.20 rg
+BT /F2 16 Tf 43 736 Td (8. Source and qualification) Tj ET
+BT /F1 11 Tf 43 697 Td (The canonical export is infiltrator_filesystem_api_v2. CORE provides recognition,) Tj ET
+BT /F1 11 Tf 43 681 Td (VOLUME provides formatting and offline media operations, and FORMAT_PROFILE provides) Tj ET
+BT /F1 11 Tf 43 665 Td (default and enumerated layouts. A separate operating-system view can read aggregate) Tj ET
+BT /F1 11 Tf 43 649 Td (active usage from the host. On-disk inspection always uses the provider.) Tj ET
+BT /F1 11 Tf 43 622 Td (Historical qualification includes an amd64 Debian Etch mkswap bitmap. The current) Tj ET
+BT /F1 11 Tf 43 606 Td (programming changes await organisation-wide testing, which includes foreign media,) Tj ET
+BT /F1 11 Tf 43 590 Td (interrupted writes, rollback, bad reads, both producer byte orders, host sector sizes) Tj ET
+BT /F1 11 Tf 43 574 Td (and native package integration. A source revision records precisely what was) Tj ET
+BT /F1 11 Tf 43 558 Td (implemented.) Tj ET
+BT /F1 11 Tf 43 531 Td (Linux swap header declarations are in include/linux/swap.h and activation rules in) Tj ET
+BT /F1 11 Tf 43 515 Td (mm/swapfile.c. Util-linux supplies independent mkswap and swaplabel implementations.) Tj ET
+BT /F1 11 Tf 43 499 Td (The project's canonical Common V2 specification is in Libraries.) Tj ET
+BT /F2 10 Tf 43 472 Td (Linux v6.12 swap header) Tj ET
+BT /F1 9 Tf 43 459 Td (https://github.com/torvalds/linux/blob/v6.12/include/linux/swap.h) Tj ET
+BT /F2 10 Tf 43 442 Td (Linux v6.12 swap activation) Tj ET
+BT /F1 9 Tf 43 429 Td (https://github.com/torvalds/linux/blob/v6.12/mm/swapfile.c) Tj ET
+BT /F2 10 Tf 43 412 Td (util-linux) Tj ET
+BT /F1 9 Tf 43 399 Td (https://github.com/util-linux/util-linux) Tj ET
+BT /F2 10 Tf 43 382 Td (Common V2) Tj ET
+BT /F1 9 Tf 43 369 Td (https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/FILESYSTEM_COMMON_ABI_V2.md) Tj ET
+BT /F1 9 Tf 43 32 Td (SWAP.so   |   Historical and current format reference   |   9) Tj ET
 endstream
 endobj
 xref
@@ -232,24 +298,24 @@ xref
 0000000321 00000 n 
 0000000389 00000 n 
 0000000535 00000 n 
-0000001622 00000 n 
-0000001768 00000 n 
-0000003499 00000 n 
-0000003647 00000 n 
-0000005494 00000 n 
-0000005642 00000 n 
-0000007075 00000 n 
-0000007223 00000 n 
-0000008653 00000 n 
-0000008801 00000 n 
-0000010328 00000 n 
-0000010476 00000 n 
-0000012063 00000 n 
-0000012211 00000 n 
-0000014434 00000 n 
-0000014582 00000 n 
+0000001393 00000 n 
+0000001539 00000 n 
+0000002909 00000 n 
+0000003057 00000 n 
+0000004395 00000 n 
+0000004543 00000 n 
+0000007171 00000 n 
+0000007319 00000 n 
+0000008826 00000 n 
+0000008974 00000 n 
+0000010801 00000 n 
+0000010949 00000 n 
+0000013049 00000 n 
+0000013197 00000 n 
+0000015352 00000 n 
+0000015500 00000 n 
 trailer
 << /Size 24 /Root 1 0 R >>
 startxref
-16151
+17741
 %%EOF

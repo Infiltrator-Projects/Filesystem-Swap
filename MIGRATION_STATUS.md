@@ -1,28 +1,9 @@
-# SWAP Common V2 migration — 11 November 2026
+# Swap Common V2 migration
 
-SWAP.so has one public filesystem entry point:
-`infiltrator_filesystem_api_v2`. Its Common V2 CORE group
-implements bounded read-only SWAPSPACE2 probing, and its VOLUME group
-implements exclusive, durably flushed 4 KiB-page SWAPSPACE2 formatting.
+All on-disk interpretation and mutation live in the hosted shared object. The private worker and its duplicate header and bitmap parsers have been retired. The POSIX summary reader uses the installed interface's inspect and map operations. Operating-system activity counters come from the host.
 
-The retired filesystem exports, header and
-old host adaptation are removed. No previous-ABI fallback is built.
-The independently owned native analyser remains in this repository,
-but its historical CLI worker is not linked into the shipped SO;
-it is not advertised as a Common V2 file or defrag capability.
+The original 4 KiB v1 interface remains available. The current format catalogue adds the other native page sizes and producer layouts. Size-negotiated volume operations expose physical allocation, label and UUID changes, resize, bad-page retirement, trim, checks and recovery. Media operations recognise hibernation identities and require a durable exclusive host for changes.
 
-The V2 contract test exercises missing media, read-only refusal,
-format, probe, unsupported variants and corrupt signatures. On-media
-qualifications beyond these tests, firmware, kernel, and the other
-filesystems require separate evidence.
+The provider receives UUID entropy from its Common V2 host. The revised paths await the organisation-wide testing and release phase. The earlier qualification record covers the source revision named in that evidence.
 
-## Strict Common V2 SWAP formatting UUID safety (1.0.10)
-Corrected a significant formatting bug: the source-owned `SWAP.so`
-previously embedded the same constant 16-byte UUID in every formatted swap
-area. The C-only formatter now obtains 128 bits of kernel entropy with
-`getrandom()`, sets RFC 4122 v4/variant bits and writes no media if the
-entropy request fails. The independent V2 regression formats disposable
-media twice and asserts valid, distinct UUIDs. The Common V2 ABI is
-unchanged. Linux-only entropy is intentionally provided by the kernel,
-not a Python helper or external formatter. SWAP still has no mounted file
-namespace or DEFRAG MAP/PLAN/EXECUTE/VERIFY/RECOVER capability.
+[Engineering reference](docs/Swap-TECHNICAL-REFERENCE.md) · [Original migration revision](https://github.com/Infiltrator-Projects/Filesystem-Swap/tree/74ea959c903c)

@@ -1,22 +1,7 @@
-# SWAP Common V2 and BOOT policy
+# Swap and BOOT
 
-The production `/System/Filesystems/SWAP.so` implements the **hosted-only**
-Common V2 CORE probe and VOLUME formatter. It has no mountable namespace,
-directories, files, paths, or file reads: `SWAPSPACE2` is a page-allocation
-format, not a filesystem capable of carrying a kernel or initramfs.
+The independent provider runs in the hosted Common V2 profile. Its core probes paging areas and its volume and format-profile groups expose offline media operations. Swap contains no directory tree, kernel path or initramfs path. BOOT's ordinary profile and group negotiation therefore excludes it.
 
-Do **not** set `IFS_FS_PROFILE_FREESTANDING` or
-`IFS_FS_PROFILE_FIRMWARE` for this module. Do not implement fake
-`mount`/`stat`/`list`/`read` callbacks, generate a firmware ELF, or alter
-BOOT's validator to accept a nonbootable disk image.
+The build installs one hosted shared object. A format request uses the authenticated host's partition geometry, exclusive lease and entropy source. A v0 bitmap can require an explicit producer hint, and a resume image requires the operating system's hibernation protocol.
 
-The release pipeline must prove three distinct facts: Common V2 validates as
-`swap` under a hosted client, native SWAP media probing/formatting reject
-corrupt headers and do not modify media without a writable exclusive lease,
-and the unchanged BOOT validator **rejects** the actual installed `SWAP.so`.
-
-The native formatter obtains fresh UUID entropy from the hosted OS. Production
-firmware must never gain an entropy dependency solely to misrepresent SWAP as
-a bootable format. The older source implementation is retained for legitimate
-analysis and formatting; no filesystem-specific kernel driver substitutes for
-the Common V2 module.
+[Provider profile and group descriptor](../module/swap_module.c) · [Technical manual](Swap.pdf)

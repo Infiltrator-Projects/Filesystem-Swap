@@ -1,41 +1,61 @@
-# Swap: technical reference
+# Linux swap technical reference
 
-## Scope: paging store rather than filesystem
+## 1. Paging areas and ownership
 
-Linux swap is a backing store for virtual-memory pages, not a hierarchical filesystem. It has no directories, file names, inodes, native extent tree, journal or persistent ordinary-file allocator. The historic SWAP-SPACE signature identifies the obsolete bitmap-based version; SWAPSPACE2 identifies the modern header with a bad-page list. A swap file inside a filesystem has an outer filesystem allocation mapping, distinct from the inner swap header and page offsets. The current reference uses Linux v6.12 include/linux/swap.h and mm/swapfile.c. A valid header alone is not permission to activate a swap area.
+Linux uses a swap partition or a sequence of disk extents belonging to a swap file as backing storage for memory pages. The area has one header at offset zero. The kernel tracks live slot references in memory. Paths, directories, file permissions and file extents belong to the outer filesystem when the area is a file. BOOT requires a file namespace and therefore skips this hosted provider.
 
-Virtual-memory swapping predates Linux. The modern SWAPSPACE2 format evolved from the older bitmap header during the 1990s; hibernation image protocols are separate.
+Virtual-memory paging predates Linux. Historical Linux swap areas used a bitmap of usable pages. Later kernels introduced a versioned header with a last-page field and a bad-page list. Hibernation temporarily gives the medium another identity so the operating system can locate its saved memory image.
 
-## Page geometry and signatures
+## 2. Geometry and recognition
 
-The swap header occupies the first memory-page-sized region of the area. Its ten-byte ASCII signature sits at page_size-10, not always offset 4086. At 4096 bytes that offset is 4086; at 65536 it is 65526. Detect candidate page sizes using bounded reads and validate version and geometry; do not infer the host page size from an unrelated device sector size. Page 0 is reserved. Page n starts at n*page_size relative to the swap area. For a swap file the host mapping must translate this logical position to stable storage. Reject truncated headers and arithmetic overflow.
+Probe considers page sizes of 4, 8, 16, 32 and 64 KiB that fit the partition. A ten-byte signature ends the first page. For 4 KiB pages it starts at 4086. For 64 KiB it starts at 65526. The host sector size governs I/O alignment. The swap page size governs slot addressing. Slot n begins at n times the page size.
 
-Formatting counts whole swap pages. Trailing partition bytes stay outside the paging area. A 32-bit inclusive last-page index can name 2^32 complete pages including the header. An exclusive formatter retires existing signatures, flushes the unsigned header and then publishes the ten-byte signature. Common V2 read/modify/write preserves adjacent bytes when one host logical sector spans several swap pages.
+SWAPSPACE2 introduces the v1 header. SWAP-SPACE introduces the historical v0 bitmap. Resume signatures S1SUSPEND, S2SUSPEND, ULSUSPEND, LINHIB0001 and the TuxOnIce marker exclude ordinary inspection and maintenance. A destructive format is a separate, explicit operation. The formatter counts complete pages and preserves any trailing partial page.
 
-## Modern header byte inventory
+## 3. Version 1 header
 
-The first 1024 bytes are reserved for boot/disklabel purposes. At 1024: 32-bit version (normally 1); 1028 last usable page index; 1032 number of bad pages; 1036 16-byte UUID; 1052 16-byte volume label; 1068..1535 reserved/padding; bad-page list begins at 1536 with 32-bit page indices. The magic is at page_size-10. Version 1 can be read in either byte order by detecting the swapped version and decoding all numerical fields consistently; UUID and label bytes are not swapped as integers. Bound bad-page count by available space, reject duplicates and indices outside 1..last_page. A declared last_page must fit the actual backing area.
+Bytes 0 through 1023 are reserved for loaders and disklabels. Formatting preserves these bytes except for a TuxOnIce marker explicitly displaced by reformatting. The version at 1024, inclusive last page at 1028 and bad-page count at 1032 are 32-bit integers in the producer's byte order. Read the value 1 in either order to select the decoder.
 
-## Worked capacity and page map
+The raw 16-byte UUID begins at 1036. The 16-byte label begins at 1052. A zero byte ends a shorter label. The reserved area extends from 1068 through 1535. Bad page numbers begin at 1536, each four bytes. Their count cannot exceed the whole entries between 1536 and the signature. Every number must lie between one and the last page. Independent writers may use any order. At least one usable data page must remain.
 
-For an area of 256 MiB with 4096-byte pages, total page slots are 65536; last page index is 65535. With no bad pages the maximum usable storage is 65535 pages, 268431360 bytes. With valid bad-page indices 7 and 500, 65533 pages remain. Index 500 begins at byte 2048000. This is structural capacity, not live free capacity. The kernel may impose a lower maximum based on swap-entry encoding. The runtime swap_map tracks per-slot use, references and special states; ordinary page allocation state is not stored as a modern on-disk persistent bitmap. An offline utility cannot infer which residual bytes belong to currently live processes.
+Formatting requests 16 bytes of host entropy and sets the UUID version and variant bits. Offline maintenance accepts a replacement UUID, sixteen zeros to clear it, or a label of up to 16 non-NUL bytes. Byte order applies only to integers. All unspecified header bytes survive a metadata edit.
 
-## Legacy bitmap format and hibernation
+## 4. Capacity and physical allocation
 
-Old SWAP-SPACE stores a page-availability bitmap in the first page before its signature; available page bits identify usable slots and page 0 is excluded. Its representable capacity is constrained by the header bitmap. Do not confuse it with the modern version-1 bad-page list. The provider reads and writes the little-endian v0 bitmap layout verified against Debian Etch’s amd64 mkswap. Common V2 identifies this revision by setting bit 31 of the page-size variant. A cleared interior bit denotes an unavailable slot. The highest available bit bounds the verified area. The signature bytes never count as slots. Suspend-to-disk can replace the ordinary signature with a resume marker and store a memory image. Such an area may have recovery significance; do not overwrite or reformat it on the assumption that its ordinary swap signature is absent. Hibernation image layout is a separate versioned protocol.
+For 256 MiB and 4096-byte pages there are 65536 slots. Slot zero contains the header. With no bad pages, 65535 slots supply 268431360 bytes. Marking slots 7 and 500 bad leaves 65533 usable slots. Slot 500 begins at byte 2048000. The inclusive v1 last-page field accommodates up to 2^32 complete slots. Kernel activation limits can be lower.
 
-## Formatting, activation and defragmentation boundary
+The physical map marks the header, bad pages and space beyond the declared area reserved. An exclusive inactive binding reports usable slots free. A shared reader reports their live status unknown. Defragmenter consumes these byte ranges through Common V2. A raw swap area contains no files for relocation. Relocating a swap file's outer extents requires deactivation and the outer filesystem's own relocation operation.
 
-Formatting writes coherent page geometry, version, UUID/label, bad-page list and signature; it is not allocation of files or a secure erase of prior pages. Verify exclusive inactive ownership before any write. Native swapon builds runtime mapping and may refuse unsuitable backing files, holes, changing extents or unsupported CoW layouts. A swapfile must be deactivated before relocating its outer filesystem extents. A raw swap partition has no persistent file fragmentation to repair and must not advertise ordinary defragmentation, file creation or directory enumeration. Active pages must never be moved by an offline formatter. Keep live kernel state, on-disk header geometry and host filesystem ownership separate.
+## 5. Historical bitmap layouts
 
-## Implementation and qualification boundary
+For slot n, begin at byte n / 8 and select bit n modulo 8. On little-endian producers the byte address is unchanged. For big-endian 32-bit words XOR the byte address with 3. For big-endian 64-bit words XOR it with 7. Exclude the ten signature bytes and all slots beyond the container. Bit zero must be clear. A set bit makes the slot usable. The highest usable slot bounds the managed area.
 
-At historical revision 74ea959c903c the hosted interface declared probe and format, deliberately not mount, stat, list or file reads. BOOT must refuse a paging area as an operating-system namespace. Formatting requires inactive exclusive media and must not erase resume data by accident.
+Some bitmaps satisfy more than one word layout. Recognition returns the page size with the v0 and ambiguity bits set. Inspection or mutation then needs the known producer layout. Generic software must preserve this ambiguity. For example, physical byte zero, bit one denotes slot 1 for little-endian words, slot 25 for big-endian 32-bit words and slot 57 for big-endian 64-bit words.
 
-Common V2 is the independent provider interface: https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/FILESYSTEM_COMMON_ABI_V2.md . Negotiate real operation masks and media profiles. Use bounded host I/O, exclusive unmounted ownership and durable flush for mutation; distinguish unsupported, corrupt, I/O and stale-handle results. Test Media and Defragmenter use the same engine only for supported operations. Hosted, freestanding, BOOT, kernel, recovery and package qualification are independent. Current capability and release status belongs to the repository README and exact-source qualification records; historical evidence is not a current status claim.
+The legacy layout has no independent length, UUID or label. Resizing rejects a final slot that the bitmap cannot mark usable. Retiring the highest usable slot lowers the inferred end. An interior clear bit remains unavailable across an ordinary resize.
 
-Historical source or test reference: https://github.com/Infiltrator-Projects/Filesystem-Swap/tree/74ea959c903c .
+## 6. Formatting and media maintenance
 
-## Validation and source references
+Common V2 enumerates 25 format choices. Each of the five page sizes supports v1 in both byte orders and v0 in all three word layouts. The default is v1 little-endian with 4 KiB pages. The format catalogue supplies each input variant, expected probe results, geometry, label support and optional read-screening flag. Files reads these choices from the installed module.
 
-Pinned definitions: https://github.com/torvalds/linux/blob/v6.12/include/linux/swap.h ; validation: https://github.com/torvalds/linux/blob/v6.12/mm/swapfile.c . Independent format fixtures: util-linux mkswap and swaplabel (https://github.com/util-linux/util-linux). Test multiple page sizes, swapped byte order, invalid version, truncated area, oversized last page, duplicate/out-of-range bad pages, arbitrary residual content and missing or nonstandard signature. Verify header bytes, capacity and no writes during probe. Do not activate test media containing unknown or sensitive memory images. Runtime allocation and hibernation recovery are separate kernel functions.
+A writable host must hold an exclusive inactive lease and provide a durable flush. Optional screening reads complete candidate pages and retries an I/O failure before recording a defective slot in the native table or bitmap. Failure in the header, an exhausted table or loss of the last usable slot stops publication. The formatter withdraws prior identities, writes and verifies the unsigned header, then publishes and verifies the native signature.
+
+Label changes, UUID changes, resize, repair and retirement use the recovery protocol on the following page. Trim accepts only an aligned range entirely within an available run on an exclusive host with discard support. It preserves the header, retired slots and partition tail. The host kernel controls activation, priority, discard policy during paging and live memory ownership.
+
+## 7. Header edits and recovery
+
+An offline edit first validates the original header. It borrows a data slot usable in both the old and new layouts and saves the original header body there. The backup trailer carries SUndo1 and a CRC32 covering the page size, slot, native signature and body. The provider flushes and reads back the backup before changing the signature.
+
+A lowercase r at the start of the signature marks a complete primary body. While in that state the provider writes the four-byte little-endian undo slot locator. It flushes a change to t before replacing the primary body. The final five native signature bytes identify the original revision throughout. After validating the complete edited body, it returns to r, restores the native signature and flushes. A successful edit also restores the borrowed slot's previous contents.
+
+After interruption, explicit repair validates the remaining evidence. State r republishes a structurally valid primary body. State t requires a valid undo slot and checksum before restoration. An unrecognisable body or mismatched checksum stops recovery. Duplicate v1 bad-page entries can be removed without losing defect information. An out-of-range entry has no uniquely recoverable value. A second writer to the same host binding receives BUSY.
+
+## 8. Source and qualification
+
+The canonical export is infiltrator_filesystem_api_v2. CORE provides recognition, VOLUME provides formatting and offline media operations, and FORMAT_PROFILE provides default and enumerated layouts. A separate operating-system view can read aggregate active usage from the host. On-disk inspection always uses the provider.
+
+Historical qualification includes an amd64 Debian Etch mkswap bitmap. The current programming changes await organisation-wide testing, which includes foreign media, interrupted writes, rollback, bad reads, both producer byte orders, host sector sizes and native package integration. A source revision records precisely what was implemented.
+
+Linux swap header declarations are in include/linux/swap.h and activation rules in mm/swapfile.c. Util-linux supplies independent mkswap and swaplabel implementations. The project's canonical Common V2 specification is in Libraries.
+
+[Linux v6.12 swap header](https://github.com/torvalds/linux/blob/v6.12/include/linux/swap.h) · [Linux v6.12 swap activation](https://github.com/torvalds/linux/blob/v6.12/mm/swapfile.c) · [util-linux](https://github.com/util-linux/util-linux) · [Common V2](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/FILESYSTEM_COMMON_ABI_V2.md)
