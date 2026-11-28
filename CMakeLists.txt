@@ -37,7 +37,7 @@ if(BUILD_TESTING)
     target_compile_definitions(swap-module-test PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64)
     target_include_directories(swap-module-test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
     target_link_libraries(swap-module-test PRIVATE swap-driver InfiltratrCommon::Common)
-    add_test(NAME swap-so-interface-and-format COMMAND swap-module-test)
+    add_test(NAME swap-so-interface-and-format COMMAND swap-module-test "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/util-linux-2.12r-v0.header")
 endif()
 # Generate the same versioned PDF as the standalone native source installer.
 set(SWAP_GENERATED_PDF "${CMAKE_CURRENT_BINARY_DIR}/Filesystem-Swap.pdf")

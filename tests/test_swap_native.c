@@ -82,6 +82,8 @@ static int make_legacy(const char *path, uint32_t physical_pages)
     }
     unsigned char page[TEST_PAGE];
     memset(page, 0, sizeof(page));
+    for (uint32_t n = 1; n < physical_pages; ++n)
+        if (n != 5u) page[n / 8u] |= (uint8_t)(1u << (n % 8u));
     memcpy(page + TEST_PAGE - 10U, "SWAP-SPACE", 10U);
     const ssize_t written = pwrite(fd, page, sizeof(page), 0);
     const int saved_errno = errno;
@@ -163,13 +165,13 @@ static void test_legacy_is_not_misparsed(void)
     char error[256];
     CHECK(ld_swap_read_summary(path, &summary, error, sizeof(error)) == 0);
     CHECK(summary.format == LD_SWAP_FORMAT_LEGACY);
-    CHECK(summary.version == 0U);
-    CHECK(summary.page_size == TEST_PAGE);
+    CHECK(summary.version == 0U && summary.page_size == TEST_PAGE);
     CHECK(strcmp(ld_swap_format_name(&summary), "linux-v0-legacy") == 0);
+    CHECK(summary.last_page == 19u && summary.filesystem_pages == 20u);
+    CHECK(summary.usable_pages == 18u && summary.bad_page_count == 1u);
+    CHECK(summary.bad_pages[0] == 5u);
     CHECK(strcmp(ld_swap_byte_order_name(&summary), "unknown") == 0);
-    CHECK(summary.bad_page_count == 0U);
-    CHECK(!summary.uuid_present);
-    CHECK(summary.label_length == 0U);
+    CHECK(!summary.uuid_present && summary.label_length == 0u);
     ld_swap_summary_destroy(&summary);
     (void)unlink(path);
 }

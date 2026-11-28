@@ -87,8 +87,8 @@ BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 706 Td (Old SWAP-SPACE stores a page-availability bitmap in the first page before its) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 692 Td (signature; available page bits identify usable slots and page 0 is excluded. Its) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 678 Td (representable capacity is constrained by the header bitmap. Do not confuse it with) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (the modern version-1 bad-page list. Historical kernel/architecture bit ordering) Tj ET
-0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (must be verified against authentic fixtures before writing that legacy format.) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 664 Td (the modern version-1 bad-page list. The little-endian v0 layout) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 650 Td (is verified against an amd64 Debian Etch mkswap header. Bit 31 selects v0.) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (Suspend-to-disk can replace the ordinary signature with a resume marker and store a) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (memory image. Such an area may have recovery significance; do not overwrite or) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (reformat it on the assumption that its ordinary swap signature is absent.) Tj ET

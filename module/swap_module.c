@@ -6,6 +6,7 @@
  */
 #include <infiltratr/filesystem_module_v2.h>
 #include <infiltratr/endian.h>
+#include "swap_bitmap.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -66,6 +67,16 @@ static int probe(const IfsFsHostRuntimeV2 *host, uint32_t *variant)
         }
         if (is_suspend_signature(buffer+size-SWAP_SIGNATURE)) {
             result=IFS_FS_UNSUPPORTED;
+            break;
+        }
+        if (!memcmp(buffer + size - SWAP_SIGNATURE, "SWAP-SPACE", SWAP_SIGNATURE)) {
+            uint32_t highest, usable;
+            if (!swap_bitmap_summary(buffer, size, host->volume_bytes, &highest, &usable)) {
+                result = IFS_FS_CORRUPT;
+                break;
+            }
+            *variant = IFS_SWAP_LEGACY_VARIANT | size;
+            result = IFS_FS_OK;
             break;
         }
         if (memcmp(buffer + size - SWAP_SIGNATURE, "SWAPSPACE2",
@@ -154,6 +165,7 @@ static int retire_signatures(const IfsFsHostRuntimeV2 *host)
         int rc=ifs_fs_host_read_bytes_v2(host,at,magic,sizeof(magic));
         if (rc!=IFS_FS_OK) return rc;
         if (!memcmp(magic,"SWAPSPACE2",sizeof(magic)) ||
+            !memcmp(magic,"SWAP-SPACE",sizeof(magic)) ||
             is_suspend_signature(magic)) {
             rc=ifs_fs_host_write_bytes_v2(host,at,zero,sizeof(zero));
             if (rc!=IFS_FS_OK) return rc;
@@ -165,6 +177,9 @@ static int retire_signatures(const IfsFsHostRuntimeV2 *host)
 static int format(const IfsFsHostRuntimeV2 *host, uint32_t variant,
                   const char *label, uint32_t flags)
 {
+    const uint32_t requested = variant;
+    const int legacy = (variant & IFS_SWAP_LEGACY_VARIANT) != 0;
+    variant &= ~IFS_SWAP_LEGACY_VARIANT;
     uint32_t observed=0u;
     int supported=0;
     if (!ifs_fs_host_v2_valid(host)) return IFS_FS_INVALID;
@@ -185,15 +200,24 @@ static int format(const IfsFsHostRuntimeV2 *host, uint32_t variant,
     size_t len=0;
     while (len<=16u && label[len]) ++len;
     if (len>16u) return IFS_FS_INVALID;
+    if (legacy && (len || whole_pages > (uint64_t)(variant - SWAP_SIGNATURE) * 8u))
+        return IFS_FS_UNSUPPORTED;
     uint8_t *header=host->allocate(host->context,variant);
     if (!header) return IFS_FS_NO_MEMORY;
     memset(header,0,variant);
-    infiltratr_store_le32(header+1024u,1u);
-    infiltratr_store_le32(header+1028u,
-        (uint32_t)(whole_pages - 1u));
-    int result=swap_random_uuid(host,header+1036u);
-    if (result!=IFS_FS_OK) goto done;
-    memcpy(header+1052u,label,len);
+    int result = IFS_FS_OK;
+    if (legacy) {
+        /* Only full, representable data pages become available. Page zero
+         * remains reserved and there is no UUID or label field in v0. */
+        for (uint32_t page = 1; page < whole_pages; ++page)
+            header[page / 8u] |= (uint8_t)(1u << (page % 8u));
+    } else {
+        infiltratr_store_le32(header+1024u,1u);
+        infiltratr_store_le32(header+1028u,(uint32_t)(whole_pages - 1u));
+        result=swap_random_uuid(host,header+1036u);
+        if (result!=IFS_FS_OK) goto done;
+        memcpy(header+1052u,label,len);
+    }
 
     /* Publish the magic only after the unsigned header has reached
      * durable storage. With a 4 KiB host sector this remains valid even
@@ -210,7 +234,7 @@ static int format(const IfsFsHostRuntimeV2 *host, uint32_t variant,
     /* Issue only the ten signature bytes through Common. On a large
      * sector it preserves adjacent swap slots with read/modify/write. */
     result=ifs_fs_host_write_bytes_v2(host,variant-SWAP_SIGNATURE,
-                                     "SWAPSPACE2",SWAP_SIGNATURE);
+                                     legacy ? "SWAP-SPACE" : "SWAPSPACE2",SWAP_SIGNATURE);
     if (result==IFS_FS_OK && host->flush(host->context)) result=IFS_FS_IO_ERROR;
     if (result!=IFS_FS_OK) {
         const uint8_t zero[SWAP_SIGNATURE]={0};
@@ -220,7 +244,7 @@ static int format(const IfsFsHostRuntimeV2 *host, uint32_t variant,
         goto done;
     }
     result=probe(host,&observed);
-    if (result==IFS_FS_OK && observed!=variant) result=IFS_FS_IO_ERROR;
+    if (result==IFS_FS_OK && observed!=requested) result=IFS_FS_IO_ERROR;
 done:
     host->release(host->context,header);
     return result;

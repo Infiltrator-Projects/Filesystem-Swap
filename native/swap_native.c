@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "swap_bitmap.h"
 #include "swap_native.h"
 
 #include "ld_io.h"
@@ -212,34 +213,37 @@ static int ld_swap_parse_current(const unsigned char *page, uint32_t page_size,
     return 0;
 }
 
-static int ld_swap_parse_legacy(uint32_t page_size, uint64_t container_bytes,
-                                bool regular_file, LdSwapSummary *summary,
+static int ld_swap_parse_legacy(const uint8_t *page, uint32_t page_size,
+                                uint64_t container_bytes, bool regular_file, LdSwapSummary *summary,
                                 char *error, size_t error_size)
 {
-    uint64_t container_pages = container_bytes / (uint64_t)page_size;
-    if (container_bytes % (uint64_t)page_size != 0U)
-        container_pages++;
-    const uint64_t legacy_capacity_pages = (uint64_t)page_size * 8U;
-    const uint64_t possible_pages =
-        container_pages < legacy_capacity_pages ? container_pages : legacy_capacity_pages;
-    if (possible_pages == 0U) {
-        ld_swap_error(error, error_size, "empty legacy Linux swap area");
+    uint32_t last, usable;
+    if (!swap_bitmap_summary(page, page_size, container_bytes, &last, &usable)) {
+        ld_swap_error(error, error_size, "invalid or empty legacy Linux swap bitmap");
         return -1;
     }
-
+    const uint32_t unavailable = last - usable;
+    uint32_t *holes = unavailable ? calloc(unavailable, sizeof(*holes)) : NULL;
+    if (unavailable && !holes) {
+        ld_swap_errno_error(error, error_size, "calloc");
+        return -1;
+    }
+    uint32_t index = 0;
+    for (uint32_t n = 1; n < last; ++n) {
+        if (!swap_bitmap_page_available(page, n)) holes[index++] = n;
+    }
     summary->format = LD_SWAP_FORMAT_LEGACY;
     summary->page_size = page_size;
     summary->little_endian = true;
     summary->version = 0U;
-    summary->last_page = 0U;
-    summary->filesystem_pages = possible_pages;
-    summary->usable_pages = 0U;
-    summary->bad_page_count = 0U;
+    summary->last_page = last;
+    summary->filesystem_pages = (uint64_t)last + 1u;
+    summary->usable_pages = usable;
+    summary->bad_pages = holes;
+    summary->bad_page_count = unavailable;
     summary->regular_file = regular_file;
     summary->container_bytes = container_bytes;
-    summary->filesystem_bytes = possible_pages * (uint64_t)page_size;
-    if (summary->filesystem_bytes > container_bytes)
-        summary->filesystem_bytes = container_bytes;
+    summary->filesystem_bytes = summary->filesystem_pages * page_size;
     summary->outside_bytes = container_bytes - summary->filesystem_bytes;
 
     if (error != NULL && error_size != 0U)
@@ -316,7 +320,7 @@ int ld_swap_read_summary(const char *path, LdSwapSummary *summary,
                                            regular_file, summary,
                                            error, error_size);
         } else {
-            result = ld_swap_parse_legacy(page_size, container_bytes,
+            result = ld_swap_parse_legacy(page, page_size, container_bytes,
                                           regular_file, summary,
                                           error, error_size);
         }

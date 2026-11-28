@@ -49,7 +49,7 @@ static int secure_entropy(void *ctx,void *out,uint32_t bytes)
 }
 static int unavailable_entropy(void *ctx,void *out,uint32_t bytes)
 { (void)ctx;(void)out;(void)bytes;return -1; }
-int main(void)
+int main(int argc, char **argv)
 {
     const IfsFsModuleApiV2 *api=infiltrator_filesystem_api_v2();
     const IfsFsCoreOpsV2 *core;
@@ -264,6 +264,52 @@ int main(void)
         CHECK(volume->format(&host,4096u,"TOO_LARGE",0u)==IFS_FS_UNSUPPORTED);
         CHECK(defaults.maximum_bytes==((UINT64_C(1)<<32)*4096u)+3584u);
     }
+    /* The unmodified first page came from util-linux 2.12r for amd64.
+     * Keep the remaining image sparse, as it was when the oracle wrote it. */
+    CHECK(argc==2);
+    int foreign=open(argv[1],O_RDONLY);
+    CHECK(foreign>=0 && read(foreign,before,sizeof(before))==(ssize_t)sizeof(before));
+    CHECK(close(foreign)==0 && ftruncate(fd,0)==0 && ftruncate(fd,1048576)==0);
+    CHECK(pwrite(fd,before,sizeof(before),0)==(ssize_t)sizeof(before));
+    host.volume_bytes=1048576;
+    host.random_bytes=NULL;
+    const uint32_t legacy=UINT32_C(0x80000000);
+    for (uint32_t sector=512;sector<=4096;sector*=2) {
+        host.logical_sector_bytes=sector;
+        CHECK(core->probe(&host,&variant)==IFS_FS_OK && variant==(legacy|4096u));
+    }
+    CHECK(volume->format(&host,legacy|4096u,"NO_LABEL",0u)==IFS_FS_UNSUPPORTED);
+    CHECK(pread(fd,after,sizeof(after),0)==(ssize_t)sizeof(after));
+    CHECK(!memcmp(after,before,sizeof(after)));
+    for (unsigned i=0;i<sizeof(sizes)/sizeof(sizes[0]);++i) {
+        uint8_t header[65536];
+        const uint32_t page=sizes[i];
+        CHECK(volume->format(&host,legacy|page,"",0u)==IFS_FS_OK);
+        CHECK(core->probe(&host,&variant)==IFS_FS_OK && variant==(legacy|page));
+        CHECK(pread(fd,header,page,0)==(ssize_t)page);
+        CHECK(!memcmp(header+page-10u,"SWAP-SPACE",10));
+        uint32_t usable=0;
+        for (uint32_t bit=0;bit<(page-10u)*8u;++bit) {
+            const int set=(header[bit/8u]>>(bit%8u))&1u;
+            CHECK(set==(bit>0u && bit<host.volume_bytes/page));
+            usable+=(uint32_t)set;
+        }
+        CHECK(usable+1==host.volume_bytes/page);
+    }
+    uint8_t invalid=0xff;
+    CHECK(pwrite(fd,&invalid,1,0)==1 && core->probe(&host,&variant)==IFS_FS_CORRUPT);
+    invalid=0xfe;
+    CHECK(pwrite(fd,&invalid,1,0)==1);
+    invalid=1;
+    CHECK(pwrite(fd,&invalid,1,32)==1 && core->probe(&host,&variant)==IFS_FS_CORRUPT);
+    invalid=0;
+    CHECK(pwrite(fd,&invalid,1,32)==1 && core->probe(&host,&variant)==IFS_FS_OK);
+    host.volume_bytes=((uint64_t)(4096u-10u)*8u+1u)*4096u;
+    CHECK(volume->format(&host,legacy|4096u,"",0u)==IFS_FS_UNSUPPORTED);
+    host.volume_bytes=1048576u;
+    host.random_bytes=secure_entropy;
+    CHECK(volume->format(&host,8192u,"CURRENT",0u)==IFS_FS_OK);
+    CHECK(core->probe(&host,&variant)==IFS_FS_OK && variant==8192u);
     CHECK(close(fd)==0);
     return 0;
 }
