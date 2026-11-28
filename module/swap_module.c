@@ -4,6 +4,8 @@
  * the same VOLUME group without manufacturing a mounted directory namespace.
  */
 #include "swap_internal.h"
+#include <infiltratr/filesystem_format_choices_v2.h>
+#include <stdio.h>
 
 static const IfsFsCoreOpsV2 core = {
     .header = {IFS_FS_GROUP_ABI_V2, sizeof(IfsFsCoreOpsV2),
@@ -25,25 +27,60 @@ static const IfsFsVolumeIdentityOpsV2 volume = {
     },
     .set_uuid = swap_uuid
 };
-/* A swap provider describes its own namespace-free format geometry. */
-static int default_format_profile(IfsFsFormatProfileV2 *p)
+/* The format does not encode the producer's word order in a v0 bitmap.
+ * That ambiguity is an expected probe result even after a known formatter
+ * created it. Preserve the input variant for an explicit subsequent inspect. */
+static int format_choice(uint32_t index, IfsFsFormatChoiceV2 *choice)
 {
-    if(!p || p->structure_bytes<sizeof(*p))return IFS_FS_INVALID;
-    *p=(IfsFsFormatProfileV2){
-        .structure_bytes=sizeof(*p), .flags=IFS_FS_FORMAT_ACCEPTS_LABEL,
-        .format_variant=4096u, .probe_variant=4096u,
-        .exact_block_bytes=4096u, .layout=IFS_FS_LAYOUT_NO_NAMESPACE,
-        .minimum_bytes=8192u,
-        .recommended_bytes=2048ull*1024u*1024u,
-        /* Largest partition length expressible in 512-byte ABI units. */
-        .maximum_bytes=((uint64_t)UINT32_MAX + 1u)*4096u + 3584u
+    static const struct { uint32_t bits; const char *name; } layouts[] = {
+        {0, "v1 little-endian"}, {SWAP_BIG, "v1 big-endian"},
+        {SWAP_V0, "v0 little-endian"}, {SWAP_V0 | SWAP_BE32, "v0 big-endian 32-bit"},
+        {SWAP_V0 | SWAP_BE64, "v0 big-endian 64-bit"}
     };
+    if (!choice || choice->structure_bytes < sizeof(*choice)) return IFS_FS_INVALID;
+    if (index >= 5 * (sizeof(layouts) / sizeof(layouts[0]))) return IFS_FS_END;
+    uint32_t layout = index / 5;
+    uint32_t page = SWAP_MIN_PAGE << (index % 5);
+    uint32_t variant = layouts[layout].bits | page;
+    uint64_t units = variant & SWAP_V0 ? (uint64_t)(page - SWAP_MAGIC) * 8 :
+                                        (uint64_t)UINT32_MAX + 1;
+    /* A host partition may include a final incomplete page. The bitmap's
+     * highest bit is not addressable at every intermediate BE geometry. The
+     * formatter rejects these geometries before writing. */
+    uint64_t capacity = units * page;
+    uint64_t recommended = UINT64_C(2) * 1024 * 1024 * 1024;
+    if (capacity < recommended) recommended = capacity;
+    *choice = (IfsFsFormatChoiceV2){
+        .structure_bytes = sizeof(*choice), .supported_format_flags = IFS_FS_FORMAT_SCAN_BAD_UNITS,
+        .alternate_probe_variant = variant & SWAP_V0 ? SWAP_V0 | SWAP_AMBIGUOUS | page : page,
+        .profile = {
+            .structure_bytes = sizeof(IfsFsFormatProfileV2),
+            .flags = variant & SWAP_V0 ? 0 : IFS_FS_FORMAT_ACCEPTS_LABEL,
+            .format_variant = variant, .probe_variant = variant & ~SWAP_BIG,
+            .exact_block_bytes = page, .layout = IFS_FS_LAYOUT_NO_NAMESPACE,
+            .minimum_bytes = (uint64_t)page * 2, .recommended_bytes = recommended,
+            .maximum_bytes = capacity + page - 512
+        }
+    };
+    snprintf(choice->name, sizeof(choice->name), "%s, %u KiB pages", layouts[layout].name, page / 1024);
     return IFS_FS_OK;
 }
-static const IfsFsFormatProfileOpsV2 format_profile_ops={
-    .header={IFS_FS_GROUP_ABI_V2,sizeof(IfsFsFormatProfileOpsV2),
-             IFS_FS_GROUP_FORMAT_PROFILE,0u,IFS_FS_FORMAT_PROFILE_DEFAULT},
-    .get_default=default_format_profile
+
+static int default_format_profile(IfsFsFormatProfileV2 *profile)
+{
+    if (!profile || profile->structure_bytes < sizeof(*profile)) return IFS_FS_INVALID;
+    IfsFsFormatChoiceV2 choice = {.structure_bytes = sizeof(choice)};
+    int rc = format_choice(0, &choice);
+    if (rc == IFS_FS_OK) *profile = choice.profile;
+    return rc;
+}
+static const IfsFsFormatChoicesOpsV2 format_profile_ops = {
+    .base = {
+        .header = {IFS_FS_GROUP_ABI_V2, sizeof(IfsFsFormatChoicesOpsV2),
+                   IFS_FS_GROUP_FORMAT_PROFILE, 0u, IFS_FS_FORMAT_PROFILE_DEFAULT},
+        .get_default = default_format_profile
+    },
+    .get_choice = format_choice
 };
 static const IfsFsGroupHeaderV2 *group(uint32_t id,
                                        uint32_t minimum, uint32_t maximum)
@@ -53,7 +90,7 @@ static const IfsFsGroupHeaderV2 *group(uint32_t id,
         return NULL;
     if (id == IFS_FS_GROUP_CORE) return &core.header;
     if (id == IFS_FS_GROUP_VOLUME) return &volume.media.volume.header;
-    if (id == IFS_FS_GROUP_FORMAT_PROFILE) return &format_profile_ops.header;
+    if (id == IFS_FS_GROUP_FORMAT_PROFILE) return &format_profile_ops.base.header;
     return NULL;
 }
 static const IfsFsModuleApiV2 api = {

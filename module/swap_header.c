@@ -4,6 +4,7 @@
  */
 #include "swap_internal.h"
 #include <infiltratr/endian.h>
+#include <infiltratr/filesystem_format_choices_v2.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -257,19 +258,71 @@ int swap_probe(const IfsFsHostRuntimeV2 *host, uint32_t *variant)
 
 /* Invalidate old identities before destructive format. A large-page old
  * signature may sit outside the new header. Finish all preflight work first. */
-static int withdraw(const IfsFsHostRuntimeV2 *h)
+static int format_excludes(const SwapArea *a, uint32_t slot)
 {
+    if (!slot) return 0;
+    if (a->variant & SWAP_V0) return !swap_available(a, slot);
+    for (uint32_t i = 0; i < a->bad_count; ++i)
+        if (swap_word(a, a->header + SWAP_TABLE + 4u * i) == slot) return 1;
+    return 0;
+}
+
+static int withdraw(const SwapArea *a, int screened)
+{
+    const IfsFsHostRuntimeV2 *h = a->host;
     const uint8_t blank[SWAP_MAGIC] = {0};
+    uint32_t signatures[5], count = 0;
     for (uint32_t page = SWAP_MIN_PAGE; page <= SWAP_MAX_PAGE && page <= h->volume_bytes; page *= 2) {
         uint8_t magic[SWAP_MAGIC];
-        int rc = ifs_fs_host_read_bytes_v2(h, page-SWAP_MAGIC, magic, sizeof(magic));
+        int rc = ifs_fs_host_read_bytes_v2(h, page - SWAP_MAGIC, magic, sizeof(magic));
+        /* Probe stops at the first native signature. A confirmed unusable
+         * data page beyond the new header may be unreadable at a larger
+         * candidate signature, but cannot hide the new primary identity. */
+        if (rc == IFS_FS_IO_ERROR && screened && page > a->page &&
+            format_excludes(a, (page - 1u) / a->page)) continue;
         if (rc != IFS_FS_OK) return rc;
-        if (memcmp(magic, current_magic, SWAP_MAGIC) && memcmp(magic, legacy_magic, SWAP_MAGIC) &&
-            !suspend_magic(magic) && !swap_pending(magic)) continue;
-        rc = ifs_fs_host_write_bytes_v2(h, page-SWAP_MAGIC, blank, sizeof(blank));
+        if (!memcmp(magic, current_magic, SWAP_MAGIC) || !memcmp(magic, legacy_magic, SWAP_MAGIC) ||
+            suspend_magic(magic) || swap_pending(magic)) signatures[count++] = page - SWAP_MAGIC;
+    }
+    if (swap_cancelled(h)) return IFS_FS_BUSY;
+    for (uint32_t i = 0; i < count; ++i) {
+        int rc = ifs_fs_host_write_bytes_v2(h, signatures[i], blank, sizeof(blank));
         if (rc != IFS_FS_OK) return rc;
     }
     return h->flush(h->context) ? IFS_FS_IO_ERROR : IFS_FS_OK;
+}
+
+/* Complete the optional read scan before the first destructive write. A
+ * retry separates intermittent read failures from reproducible bad pages.
+ * The bounded header is the only defect list retained, even on a multi-TiB
+ * partition. The header page itself must always be readable. */
+static int screen_pages(SwapArea *a, uint64_t slots, uint8_t *buffer)
+{
+    uint64_t usable = 0;
+    for (uint64_t n = 0; n < slots; ++n) {
+        if (swap_cancelled(a->host)) return IFS_FS_BUSY;
+        int rc = ifs_fs_host_read_bytes_v2(a->host, n * a->page, buffer, a->page);
+        if (rc == IFS_FS_IO_ERROR) {
+            if (swap_cancelled(a->host)) return IFS_FS_BUSY;
+            rc = ifs_fs_host_read_bytes_v2(a->host, n * a->page, buffer, a->page);
+        }
+        if (rc == IFS_FS_OK) {
+            if (n && (!(a->variant & SWAP_V0) || swap_available(a, (uint32_t)n))) ++usable;
+            continue;
+        }
+        if (rc != IFS_FS_IO_ERROR || !n) return rc;
+        if (a->variant & SWAP_V0) {
+            /* A v0 bitmap encodes length by its highest usable page. */
+            if (n + 1 == slots) return IFS_FS_NO_SPACE;
+            swap_bit(a, (uint32_t)n, 0);
+        } else {
+            if (a->bad_count >= (a->page - SWAP_TABLE - SWAP_MAGIC) / 4u)
+                return IFS_FS_NO_SPACE;
+            swap_store(a, a->header + SWAP_TABLE + 4u * a->bad_count++, (uint32_t)n);
+        }
+    }
+    if (!(a->variant & SWAP_V0)) swap_store(a, a->header + 1032, a->bad_count);
+    return usable ? IFS_FS_OK : IFS_FS_NO_SPACE;
 }
 
 static int write_flush(const IfsFsHostRuntimeV2 *h, uint32_t at, const uint8_t *p, uint32_t bytes)
@@ -304,7 +357,8 @@ static int publish(SwapArea *a, const uint8_t *page, uint8_t *witness)
 static int format_held(const IfsFsHostRuntimeV2 *h, uint32_t variant, const char *label, uint32_t flags)
 {
     if (!ifs_fs_host_v2_valid(h) || !label) return IFS_FS_INVALID;
-    if (!valid_variant(variant) || (variant & SWAP_AMBIGUOUS) || flags) return IFS_FS_UNSUPPORTED;
+    if (!valid_variant(variant) || (variant & SWAP_AMBIGUOUS) ||
+        (flags & ~IFS_FS_FORMAT_SCAN_BAD_UNITS)) return IFS_FS_UNSUPPORTED;
     if (h->capabilities & IFS_FS_HOST_READ_ONLY) return IFS_FS_ACCESS;
     if (swap_cancelled(h)) return IFS_FS_BUSY;
     SwapArea a = {.host=h, .variant=variant, .page=variant & ~SWAP_LAYOUT_BITS};
@@ -346,7 +400,8 @@ static int format_held(const IfsFsHostRuntimeV2 *h, uint32_t variant, const char
     }
     uint8_t *witness = h->allocate(h->context, a.page);
     if (!witness) { rc = IFS_FS_NO_MEMORY; goto done; }
-    rc = swap_cancelled(h) ? IFS_FS_BUSY : withdraw(h);
+    if (flags & IFS_FS_FORMAT_SCAN_BAD_UNITS) rc = screen_pages(&a, slots, witness);
+    if (rc == IFS_FS_OK) rc = withdraw(&a, (flags & IFS_FS_FORMAT_SCAN_BAD_UNITS) != 0);
     if (rc == IFS_FS_OK) rc = publish(&a, a.header, witness);
     h->release(h->context, witness);
 done:
