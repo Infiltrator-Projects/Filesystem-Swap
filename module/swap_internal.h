@@ -10,7 +10,8 @@ enum { SWAP_MIN_PAGE = 4096, SWAP_MAX_PAGE = 65536, SWAP_MAGIC = 10,
 #define SWAP_BE32 UINT32_C(0x40000000)
 #define SWAP_BE64 UINT32_C(0x20000000)
 #define SWAP_BIG UINT32_C(0x10000000)
-#define SWAP_LAYOUT_BITS (SWAP_V0 | SWAP_BE32 | SWAP_BE64 | SWAP_BIG)
+#define SWAP_AMBIGUOUS UINT32_C(0x08000000)
+#define SWAP_LAYOUT_BITS (SWAP_V0 | SWAP_BE32 | SWAP_BE64 | SWAP_BIG | SWAP_AMBIGUOUS)
 
 /* Header bytes are preserved verbatim. The sorted index is a separate view:
  * foreign bad-page tables need not be ordered and reads never rewrite them. */
