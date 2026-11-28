@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include <infiltratr/filesystem_module_v2.h>
+#include <infiltratr/filesystem_media_v2.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -310,6 +311,48 @@ int main(int argc, char **argv)
     host.random_bytes=secure_entropy;
     CHECK(volume->format(&host,8192u,"CURRENT",0u)==IFS_FS_OK);
     CHECK(core->probe(&host,&variant)==IFS_FS_OK && variant==8192u);
+    /* Drive the size-negotiated offline tail through the production DSO.
+     * The independent v0 fixture above also establishes its original slot
+     * map, including the final clear bitmap bytes beyond page 223. */
+    const IfsFsVolumeMediaOpsV2 *media = ifs_fs_volume_media_v2(api);
+    CHECK(media && media->media_capabilities == IFS_FS_MEDIA_ALL);
+    IfsFsMediaTargetV2 target = {&host, 0};
+    IfsFsMediaInfoV2 info = {.structure_bytes=sizeof(info)};
+    uint64_t issues = 99, repairs = 99;
+    CHECK(media->inspect(&target,&info)==IFS_FS_OK && info.unit_bytes==8192);
+    CHECK(info.managed_bytes==1048576 && info.free_bytes==1048576-8192);
+    CHECK(!memcmp(info.label,"CURRENT",7) && info.label_bytes==7);
+    uint8_t old_uuid[16];
+    memcpy(old_uuid,info.uuid,sizeof(old_uuid));
+    const uint8_t name[] = {0xe2,0x98,0x83,'x'};
+    CHECK(media->set_label(&target,name,sizeof(name))==IFS_FS_OK);
+    CHECK(media->resize(&target,12u*8192)==IFS_FS_OK);
+    CHECK(media->retire(&target,3u*8192,2u*8192)==IFS_FS_OK);
+    CHECK(media->retire(&target,3u*8192,2u*8192)==IFS_FS_OK);
+    CHECK(media->inspect(&target,&info)==IFS_FS_OK && !memcmp(info.uuid,old_uuid,16));
+    CHECK(info.label_bytes==sizeof(name) && !memcmp(info.label,name,sizeof(name)));
+    CHECK(info.managed_bytes==12u*8192 && info.usable_bytes==9u*8192 && info.unusable_units==2);
+    IfsFsAllocationRangeV2 ranges[6];
+    uint32_t nr=0;
+    CHECK(media->map(&target,0,ranges,6,&nr)==IFS_FS_OK && nr==5);
+    CHECK(ranges[2].physical_offset==3u*8192 && ranges[2].length==2u*8192);
+    CHECK(ranges[2].state==IFS_FS_SPACE_RESERVED && ranges[3].state==IFS_FS_SPACE_FREE);
+    CHECK(media->check(&target,&issues)==IFS_FS_OK && issues==0);
+    CHECK(media->repair(&target,&repairs)==IFS_FS_OK && repairs==0);
+    CHECK(media->trim(&target,8192,8192)==IFS_FS_UNSUPPORTED);
+    CHECK(media->resize(&target,host.volume_bytes)==IFS_FS_OK);
+    const uint8_t count_three[4]={3}, duplicate_three[4]={3};
+    CHECK(pwrite(fd,duplicate_three,4,1544)==4 && pwrite(fd,count_three,4,1032)==4);
+    CHECK(media->check(&target,&issues)==IFS_FS_CORRUPT && issues==1);
+    CHECK(media->repair(&target,&repairs)==IFS_FS_OK && repairs==1);
+    CHECK(media->check(&target,&issues)==IFS_FS_OK && !issues);
+    CHECK(media->inspect(&target,&info)==IFS_FS_OK && info.unusable_units==2);
+    host.capabilities=IFS_FS_HOST_READ_ONLY; host.write_at=NULL; host.flush=NULL;
+    CHECK(media->inspect(&target,&info)==IFS_FS_OK && !(info.flags&IFS_FS_MEDIA_HAS_FREE));
+    CHECK(media->map(&target,8192,ranges,1,&nr)==IFS_FS_OK && nr==1 &&
+          ranges[0].state==IFS_FS_SPACE_UNKNOWN);
+    CHECK(media->set_label(&target,name,sizeof(name))==IFS_FS_ACCESS);
+    CHECK(media->repair(&target,&repairs)==IFS_FS_ACCESS && !repairs);
     CHECK(close(fd)==0);
     return 0;
 }
