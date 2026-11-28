@@ -312,7 +312,7 @@ int swap_format(const IfsFsHostRuntimeV2 *h, uint32_t variant, const char *label
         if (!memcmp(a.header, tux_on_ice, sizeof(tux_on_ice))) memset(a.header, 0, sizeof(tux_on_ice));
         swap_store(&a, a.header + 1024, 1);
         swap_store(&a, a.header + 1028, (uint32_t)(slots-1));
-        rc = ifs_fs_host_random_bytes_v2(h, a.header + 1036, 16);
+        rc = ifs_fs_host_random_bytes_v2(h, a.header + SWAP_UUID, 16);
         if (rc != IFS_FS_OK) goto done;
         a.header[1042] = (a.header[1042] & 15u) | 64u;
         a.header[1044] = (a.header[1044] & 63u) | 128u;

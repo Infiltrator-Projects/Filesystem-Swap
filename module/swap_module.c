@@ -10,17 +10,20 @@ static const IfsFsCoreOpsV2 core = {
                IFS_FS_GROUP_CORE, 0u, IFS_FS_CORE_PROBE},
     .probe = swap_probe
 };
-static const IfsFsVolumeMediaOpsV2 volume = {
-    .volume = {
-        .header = {IFS_FS_GROUP_ABI_V2, sizeof(IfsFsVolumeMediaOpsV2),
-                   IFS_FS_GROUP_VOLUME, 0u, IFS_FS_VOLUME_FORMAT},
-        .format = swap_format
+static const IfsFsVolumeIdentityOpsV2 volume = {
+    .media = {
+        .volume = {
+            .header = {IFS_FS_GROUP_ABI_V2, sizeof(IfsFsVolumeIdentityOpsV2),
+                       IFS_FS_GROUP_VOLUME, 0u, IFS_FS_VOLUME_FORMAT},
+            .format = swap_format
+        },
+        .media_abi = IFS_FS_GROUP_ABI_V2,
+        .media_capabilities = IFS_FS_MEDIA_ALL,
+        .inspect = swap_inspect, .map = swap_map, .set_label = swap_label,
+        .resize = swap_resize, .check = swap_check, .repair = swap_repair,
+        .retire = swap_retire, .trim = swap_trim
     },
-    .media_abi = IFS_FS_GROUP_ABI_V2,
-    .media_capabilities = IFS_FS_MEDIA_ALL,
-    .inspect = swap_inspect, .map = swap_map, .set_label = swap_label,
-    .resize = swap_resize, .check = swap_check, .repair = swap_repair,
-    .retire = swap_retire, .trim = swap_trim
+    .set_uuid = swap_uuid
 };
 /* A swap provider describes its own namespace-free format geometry. */
 static int default_format_profile(IfsFsFormatProfileV2 *p)
@@ -49,7 +52,7 @@ static const IfsFsGroupHeaderV2 *group(uint32_t id,
         maximum < IFS_FS_GROUP_ABI_V2)
         return NULL;
     if (id == IFS_FS_GROUP_CORE) return &core.header;
-    if (id == IFS_FS_GROUP_VOLUME) return &volume.volume.header;
+    if (id == IFS_FS_GROUP_VOLUME) return &volume.media.volume.header;
     if (id == IFS_FS_GROUP_FORMAT_PROFILE) return &format_profile_ops.header;
     return NULL;
 }

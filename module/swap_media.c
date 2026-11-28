@@ -46,7 +46,7 @@ int swap_inspect(const IfsFsMediaTargetV2 *target, IfsFsMediaInfoV2 *info)
             ++info->label_bytes;
         memcpy(info->label, label, info->label_bytes);
         info->flags |= IFS_FS_MEDIA_HAS_LABEL;
-        memcpy(info->uuid, a.header + 1036, sizeof(info->uuid));
+        memcpy(info->uuid, a.header + SWAP_UUID, sizeof(info->uuid));
         const uint8_t zero[16] = {0};
         if (memcmp(info->uuid, zero, sizeof(zero))) info->flags |= IFS_FS_MEDIA_HAS_UUID;
     }
@@ -153,6 +153,21 @@ int swap_label(const IfsFsMediaTargetV2 *t, const uint8_t *label, uint32_t bytes
         memset(a.header + SWAP_LABEL, 0, SWAP_LABEL_BYTES);
         if (bytes) memcpy(a.header + SWAP_LABEL, label, bytes);
     }
+    return finish(&a, before, rc);
+}
+
+/* UUID octets retain display order on both endian variants. Updating this
+ * identity uses the same durable undo and publication path as a label edit,
+ * retaining the boot area, bad-page table, label and inactive payload. */
+int swap_uuid(const IfsFsMediaTargetV2 *t, const uint8_t uuid[16])
+{
+    if (!uuid) return IFS_FS_INVALID;
+    SwapArea a;
+    uint8_t *before;
+    int rc = begin(t, &a, &before, 0);
+    if (rc != IFS_FS_OK) return rc;
+    if (a.variant & SWAP_V0) rc = IFS_FS_UNSUPPORTED;
+    else memcpy(a.header + SWAP_UUID, uuid, 16);
     return finish(&a, before, rc);
 }
 

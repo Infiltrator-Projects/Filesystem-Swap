@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 enum { SWAP_MIN_PAGE = 4096, SWAP_MAX_PAGE = 65536, SWAP_MAGIC = 10,
-       SWAP_TABLE = 1536, SWAP_LABEL = 1052, SWAP_LABEL_BYTES = 16 };
+       SWAP_TABLE = 1536, SWAP_UUID = 1036, SWAP_LABEL = 1052, SWAP_LABEL_BYTES = 16 };
 #define SWAP_V0 UINT32_C(0x80000000)
 #define SWAP_BE32 UINT32_C(0x40000000)
 #define SWAP_BE64 UINT32_C(0x20000000)
@@ -27,6 +27,7 @@ int swap_probe(const IfsFsHostRuntimeV2 *, uint32_t *);
 int swap_format(const IfsFsHostRuntimeV2 *, uint32_t, const char *, uint32_t);
 int swap_inspect(const IfsFsMediaTargetV2 *, IfsFsMediaInfoV2 *);
 int swap_map(const IfsFsMediaTargetV2 *, uint64_t, IfsFsAllocationRangeV2 *, uint32_t, uint32_t *);
+int swap_uuid(const IfsFsMediaTargetV2 *, const uint8_t uuid[16]);
 int swap_label(const IfsFsMediaTargetV2 *, const uint8_t *, uint32_t);
 int swap_resize(const IfsFsMediaTargetV2 *, uint64_t);
 int swap_check(const IfsFsMediaTargetV2 *, uint64_t *);
