@@ -178,10 +178,11 @@ void swap_close(SwapArea *a)
     if (a->header) a->host->release(a->host->context, a->header);
     a->bad = NULL;
     a->header = NULL;
+    swap_leave(&a->lease);
 }
 
 static int load_area(const IfsFsMediaTargetV2 *t, SwapArea *a, int writable,
-                     int repairable, int recognition)
+                     int repairable, int recognition, int acquire)
 {
     memset(a, 0, sizeof(*a));
     if (!t || !ifs_fs_host_v2_valid(t->host)) return IFS_FS_INVALID;
@@ -192,8 +193,12 @@ static int load_area(const IfsFsMediaTargetV2 *t, SwapArea *a, int writable,
     uint32_t maximum = t->variant ? t->variant & ~SWAP_LAYOUT_BITS : SWAP_MAX_PAGE;
     while (maximum > a->host->volume_bytes) maximum /= 2;
     if (maximum < SWAP_MIN_PAGE) return IFS_FS_NOT_FOUND;
+    if (acquire) {
+        int locked = swap_enter(&a->lease, a->host, writable);
+        if (locked != IFS_FS_OK) return locked;
+    }
     a->header = a->host->allocate(a->host->context, maximum);
-    if (!a->header) return IFS_FS_NO_MEMORY;
+    if (!a->header) { swap_close(a); return IFS_FS_NO_MEMORY; }
     uint32_t loaded = 0;
     int rc = IFS_FS_NOT_FOUND;
     for (a->page = SWAP_MIN_PAGE; a->page <= maximum; a->page *= 2) {
@@ -228,7 +233,13 @@ static int load_area(const IfsFsMediaTargetV2 *t, SwapArea *a, int writable,
 
 int swap_open(const IfsFsMediaTargetV2 *t, SwapArea *a, int writable, int repairable)
 {
-    return load_area(t, a, writable, repairable, 0);
+    return load_area(t, a, writable, repairable, 0, 1);
+}
+
+/* Repair holds a single writer record across recovery, reread and update. */
+int swap_open_held(const IfsFsMediaTargetV2 *t, SwapArea *a, int writable, int repairable)
+{
+    return load_area(t, a, writable, repairable, 0, 0);
 }
 
 int swap_probe(const IfsFsHostRuntimeV2 *host, uint32_t *variant)
@@ -236,7 +247,7 @@ int swap_probe(const IfsFsHostRuntimeV2 *host, uint32_t *variant)
     SwapArea a;
     if (!variant) return IFS_FS_INVALID;
     *variant = 0;
-    int rc = load_area(&(IfsFsMediaTargetV2){host, 0}, &a, 0, 0, 1);
+    int rc = load_area(&(IfsFsMediaTargetV2){host, 0}, &a, 0, 0, 1, 1);
     if (rc == IFS_FS_OK) {
         *variant = a.variant & ~SWAP_BIG;
         swap_close(&a);
@@ -290,7 +301,7 @@ static int publish(SwapArea *a, const uint8_t *page, uint8_t *witness)
     return rc;
 }
 
-int swap_format(const IfsFsHostRuntimeV2 *h, uint32_t variant, const char *label, uint32_t flags)
+static int format_held(const IfsFsHostRuntimeV2 *h, uint32_t variant, const char *label, uint32_t flags)
 {
     if (!ifs_fs_host_v2_valid(h) || !label) return IFS_FS_INVALID;
     if (!valid_variant(variant) || (variant & SWAP_AMBIGUOUS) || flags) return IFS_FS_UNSUPPORTED;
@@ -340,5 +351,16 @@ int swap_format(const IfsFsHostRuntimeV2 *h, uint32_t variant, const char *label
     h->release(h->context, witness);
 done:
     swap_close(&a);
+    return rc;
+}
+
+
+int swap_format(const IfsFsHostRuntimeV2 *h, uint32_t variant, const char *label, uint32_t flags)
+{
+    SwapLease lease = {0};
+    int rc = swap_enter(&lease, h, 1);
+    if (rc != IFS_FS_OK) return rc;
+    rc = format_held(h, variant, label, flags);
+    swap_leave(&lease);
     return rc;
 }

@@ -99,7 +99,7 @@ int swap_recover_pending(const IfsFsMediaTargetV2 *t, uint64_t *recovered)
     /* First use the same parser as inspection. In particular a suspend image
      * takes precedence over any data bytes resembling our recovery marker. */
     SwapArea a;
-    int rc = swap_open(t, &a, 0, 1);
+    int rc = swap_open_held(t, &a, 0, 1);
     if (rc == IFS_FS_OK) { swap_close(&a); return IFS_FS_OK; }
     if (rc != IFS_FS_CORRUPT) return rc;
     for (uint32_t page=SWAP_MIN_PAGE; page <= h->volume_bytes && page <= SWAP_MAX_PAGE; page *= 2) {

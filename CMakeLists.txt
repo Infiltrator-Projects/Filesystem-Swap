@@ -16,7 +16,7 @@ FetchContent_MakeAvailable(infiltratr_common)
 # SWAP.so links Common; Common's development files must not be installed.
 set_property(DIRECTORY "${infiltratr_common_SOURCE_DIR}" PROPERTY EXCLUDE_FROM_ALL TRUE)
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/version.h" "#define LD_VERSION \"${PROJECT_VERSION}\"\n")
-add_library(swap-driver SHARED module/swap_module.c module/swap_header.c module/swap_media.c module/swap_transaction.c)
+add_library(swap-driver SHARED module/swap_module.c module/swap_header.c module/swap_media.c module/swap_transaction.c module/swap_lease.c)
 set_target_properties(swap-driver PROPERTIES PREFIX "" OUTPUT_NAME "SWAP" SUFFIX ".so"
     C_VISIBILITY_PRESET hidden)
 target_compile_definitions(swap-driver PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64)

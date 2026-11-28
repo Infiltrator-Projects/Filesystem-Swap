@@ -124,7 +124,7 @@ int swap_check(const IfsFsMediaTargetV2 *target, uint64_t *errors)
  * the input image, its separately allocated index and the preimage. */
 static int begin(const IfsFsMediaTargetV2 *t, SwapArea *a, uint8_t **before, int repair)
 {
-    int rc = swap_open(t, a, 1, repair);
+    int rc = repair ? swap_open_held(t, a, 1, 1) : swap_open(t, a, 1, 0);
     if (rc != IFS_FS_OK) return rc;
     *before = a->host->allocate(a->host->context, a->page);
     if (!*before) { swap_close(a); return IFS_FS_NO_MEMORY; }
@@ -171,7 +171,7 @@ int swap_uuid(const IfsFsMediaTargetV2 *t, const uint8_t uuid[16])
     return finish(&a, before, rc);
 }
 
-int swap_repair(const IfsFsMediaTargetV2 *t, uint64_t *repairs)
+static int repair_held(const IfsFsMediaTargetV2 *t, uint64_t *repairs)
 {
     if (!repairs) return IFS_FS_INVALID;
     *repairs = 0;
@@ -190,6 +190,18 @@ int swap_repair(const IfsFsMediaTargetV2 *t, uint64_t *repairs)
     }
     rc = finish(&a, before, IFS_FS_OK);
     if (rc == IFS_FS_OK) *repairs = recovered + fixed;
+    return rc;
+}
+
+int swap_repair(const IfsFsMediaTargetV2 *t, uint64_t *repairs)
+{
+    if (!repairs) return IFS_FS_INVALID;
+    *repairs = 0;
+    SwapLease lease = {0};
+    int rc = swap_enter(&lease, t ? t->host : NULL, 1);
+    if (rc != IFS_FS_OK) return rc;
+    rc = repair_held(t, repairs);
+    swap_leave(&lease);
     return rc;
 }
 

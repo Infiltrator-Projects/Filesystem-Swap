@@ -15,7 +15,19 @@ enum { SWAP_MIN_PAGE = 4096, SWAP_MAX_PAGE = 65536, SWAP_MAGIC = 10,
 
 /* Header bytes are preserved verbatim. The sorted index is a separate view:
  * foreign bad-page tables need not be ordered and reads never rewrite them. */
+/* The host's stable context identifies a binding during its lifetime. Each
+ * call owns a stack record, so independent volumes have no session limit. */
+typedef struct SwapLease {
+    const void *key;
+    int writing, registered;
+    struct SwapLease *next;
+} SwapLease;
+
+int swap_enter(SwapLease *, const IfsFsHostRuntimeV2 *, int writing);
+void swap_leave(SwapLease *);
+
 typedef struct {
+    SwapLease lease;
     const IfsFsHostRuntimeV2 *host;
     uint8_t *header;
     uint32_t page, variant, last, bad_count, *bad;
@@ -23,6 +35,7 @@ typedef struct {
 } SwapArea;
 
 int swap_open(const IfsFsMediaTargetV2 *, SwapArea *, int writable, int repairable);
+int swap_open_held(const IfsFsMediaTargetV2 *, SwapArea *, int writable, int repairable);
 void swap_close(SwapArea *);
 int swap_probe(const IfsFsHostRuntimeV2 *, uint32_t *);
 int swap_format(const IfsFsHostRuntimeV2 *, uint32_t, const char *, uint32_t);
