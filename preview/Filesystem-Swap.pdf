@@ -1,4 +1,5 @@
 %PDF-1.4
+%‚„œ”
 1 0 obj
 << /Type /Catalog /Pages 2 0 R >>
 endobj
@@ -63,7 +64,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
 endobj
 11 0 obj
-<< /Length 1314 >>
+<< /Length 1795 >>
 stream
 0.06 0.15 0.23 rg 0 768 595 74 re f
 1 1 1 rg BT /F2 10 Tf 43 811 Td (INFILTRATOR / FILESYSTEM ENGINEERING) Tj ET
@@ -77,6 +78,10 @@ BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (n*page_size relative to the swap area. For a swap file the host mapping must) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (translate this logical position to stable storage. Reject truncated headers and) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (arithmetic overflow.) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 567 Td (Formatting counts whole pages. A trailing partial page stays untouched.) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 553 Td (The inclusive 32-bit last-page field represents up to 2^32 whole pages.) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 539 Td (On larger host sectors the formatter preserves adjacent bytes during) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 525 Td (signature retirement, unsigned header writes and signature publication.) Tj ET
 0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 3) Tj ET
 endstream
 endobj
@@ -220,31 +225,31 @@ endobj
 xref
 0 24
 0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000170 00000 n 
-0000000240 00000 n 
-0000000315 00000 n 
-0000000383 00000 n 
-0000000529 00000 n 
-0000001616 00000 n 
-0000001762 00000 n 
-0000003493 00000 n 
-0000003641 00000 n 
-0000005007 00000 n 
-0000005155 00000 n 
-0000006588 00000 n 
-0000006736 00000 n 
-0000008166 00000 n 
-0000008314 00000 n 
-0000009861 00000 n 
-0000010009 00000 n 
-0000011596 00000 n 
-0000011744 00000 n 
-0000013967 00000 n 
-0000014115 00000 n 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000176 00000 n 
+0000000246 00000 n 
+0000000321 00000 n 
+0000000389 00000 n 
+0000000535 00000 n 
+0000001622 00000 n 
+0000001768 00000 n 
+0000003499 00000 n 
+0000003647 00000 n 
+0000005494 00000 n 
+0000005642 00000 n 
+0000007075 00000 n 
+0000007223 00000 n 
+0000008653 00000 n 
+0000008801 00000 n 
+0000010348 00000 n 
+0000010496 00000 n 
+0000012083 00000 n 
+0000012231 00000 n 
+0000014454 00000 n 
+0000014602 00000 n 
 trailer
 << /Size 24 /Root 1 0 R >>
 startxref
-15684
+16171
 %%EOF

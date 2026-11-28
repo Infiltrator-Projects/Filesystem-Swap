@@ -43,6 +43,10 @@ BT /F2 22 Tf 43 784 Td (Swap - technical reference) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 636 Td (n*page_size relative to the swap area. For a swap file the host mapping must) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 622 Td (translate this logical position to stable storage. Reject truncated headers and) Tj ET
 0.08 0.14 0.20 rg BT /F3 10 Tf 43 608 Td (arithmetic overflow.) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 567 Td (Formatting counts whole pages. A trailing partial page stays untouched.) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 553 Td (The inclusive 32-bit last-page field represents up to 2^32 whole pages.) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 539 Td (On larger host sectors the formatter preserves adjacent bytes during) Tj ET
+0.08 0.14 0.20 rg BT /F3 10 Tf 43 525 Td (signature retirement, unsigned header writes and signature publication.) Tj ET
 0.2 0.3 0.4 rg BT /F1 9 Tf 43 32 Td (Historical development and engineering reference | 3) Tj ET
 
 %%Page

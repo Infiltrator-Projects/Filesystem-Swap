@@ -10,6 +10,8 @@ Virtual-memory swapping predates Linux. The modern SWAPSPACE2 format evolved fro
 
 The swap header occupies the first memory-page-sized region of the area. Its ten-byte ASCII signature sits at page_size-10, not always offset 4086. At 4096 bytes that offset is 4086; at 65536 it is 65526. Detect candidate page sizes using bounded reads and validate version and geometry; do not infer the host page size from an unrelated device sector size. Page 0 is reserved. Page n starts at n*page_size relative to the swap area. For a swap file the host mapping must translate this logical position to stable storage. Reject truncated headers and arithmetic overflow.
 
+Formatting counts whole swap pages. Trailing partition bytes stay outside the paging area. A 32-bit inclusive last-page index can name 2^32 complete pages including the header. An exclusive formatter retires existing signatures, flushes the unsigned header and then publishes the ten-byte signature. Common V2 read/modify/write preserves adjacent bytes when one host logical sector spans several swap pages.
+
 ## Modern header byte inventory
 
 The first 1024 bytes are reserved for boot/disklabel purposes. At 1024: 32-bit version (normally 1); 1028 last usable page index; 1032 number of bad pages; 1036 16-byte UUID; 1052 16-byte volume label; 1068..1535 reserved/padding; bad-page list begins at 1536 with 32-bit page indices. The magic is at page_size-10. Version 1 can be read in either byte order by detecting the swapped version and decoding all numerical fields consistently; UUID and label bytes are not swapped as integers. Bound bad-page count by available space, reject duplicates and indices outside 1..last_page. A declared last_page must fit the actual backing area.

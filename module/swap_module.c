@@ -35,23 +35,6 @@ static int compare_page(const void *left, const void *right)
     return a < b ? -1 : a > b ? 1 : 0;
 }
 
-static int transfer(const IfsFsHostRuntimeV2 *host, uint64_t at,
-                    uint8_t *buffer, uint32_t bytes, int write)
-{
-    uint32_t index, sector = host->logical_sector_bytes;
-    if (at % sector || bytes % sector || at > host->volume_bytes ||
-        bytes > host->volume_bytes - at)
-        return IFS_FS_INVALID;
-    for (index = 0; index < bytes; index += sector) {
-        int result = write ?
-            host->write_at(host->context, at + index, buffer + index, sector) :
-            host->read_at(host->context, at + index, buffer + index, sector);
-        if (result)
-            return IFS_FS_IO_ERROR;
-    }
-    return IFS_FS_OK;
-}
-
 static int probe(const IfsFsHostRuntimeV2 *host, uint32_t *variant)
 {
     uint8_t *buffer;
@@ -192,11 +175,11 @@ static int format(const IfsFsHostRuntimeV2 *host, uint32_t variant,
         !(host->capabilities & IFS_FS_HOST_EXCLUSIVE) ||
         !(host->capabilities & IFS_FS_HOST_DURABLE))
         return IFS_FS_ACCESS;
-    if (host->logical_sector_bytes>variant ||
-        variant%host->logical_sector_bytes ||
-        host->volume_bytes<2u*(uint64_t)variant ||
-        host->volume_bytes%variant ||
-        host->volume_bytes/variant>UINT32_MAX)
+    /* last_page is an inclusive 32-bit index. The swap area contains only
+     * whole pages. Partition alignment and a physical device's minimum I/O
+     * size are independent of the page geometry recorded in the header. */
+    const uint64_t whole_pages = host->volume_bytes / variant;
+    if (whole_pages < 2u || whole_pages - 1u > UINT32_MAX)
         return IFS_FS_UNSUPPORTED;
     if (!label) return IFS_FS_INVALID;
     size_t len=0;
@@ -207,7 +190,7 @@ static int format(const IfsFsHostRuntimeV2 *host, uint32_t variant,
     memset(header,0,variant);
     infiltratr_store_le32(header+1024u,1u);
     infiltratr_store_le32(header+1028u,
-        (uint32_t)(host->volume_bytes/variant-1u));
+        (uint32_t)(whole_pages - 1u));
     int result=swap_random_uuid(host,header+1036u);
     if (result!=IFS_FS_OK) goto done;
     memcpy(header+1052u,label,len);
@@ -218,25 +201,26 @@ static int format(const IfsFsHostRuntimeV2 *host, uint32_t variant,
      * A failed final flush is not success; retire the magic best effort. */
     result=retire_signatures(host);
     if (result!=IFS_FS_OK) goto done;
-    result=transfer(host,0u,header,variant,1);
+    result=ifs_fs_host_write_bytes_v2(host,0u,header,variant);
     if (result!=IFS_FS_OK) goto done;
     if (host->flush(host->context)) {
         result=IFS_FS_IO_ERROR;
         goto done;
     }
-    memcpy(header+variant-SWAP_SIGNATURE,"SWAPSPACE2",SWAP_SIGNATURE);
-    const uint32_t sector=host->logical_sector_bytes;
-    result=transfer(host,variant-sector,header+variant-sector,sector,1);
-    if (result!=IFS_FS_OK || host->flush(host->context)) {
+    /* Issue only the ten signature bytes through Common. On a large
+     * sector it preserves adjacent swap slots with read/modify/write. */
+    result=ifs_fs_host_write_bytes_v2(host,variant-SWAP_SIGNATURE,
+                                     "SWAPSPACE2",SWAP_SIGNATURE);
+    if (result==IFS_FS_OK && host->flush(host->context)) result=IFS_FS_IO_ERROR;
+    if (result!=IFS_FS_OK) {
         const uint8_t zero[SWAP_SIGNATURE]={0};
         (void)ifs_fs_host_write_bytes_v2(host,variant-SWAP_SIGNATURE,
                                          zero,sizeof(zero));
         (void)host->flush(host->context);
-        result=IFS_FS_IO_ERROR;
         goto done;
     }
     result=probe(host,&observed);
-    if (result!=IFS_FS_OK || observed!=variant) result=IFS_FS_IO_ERROR;
+    if (result==IFS_FS_OK && observed!=variant) result=IFS_FS_IO_ERROR;
 done:
     host->release(host->context,header);
     return result;
@@ -262,7 +246,8 @@ static int default_format_profile(IfsFsFormatProfileV2 *p)
         .exact_block_bytes=4096u, .layout=IFS_FS_LAYOUT_NO_NAMESPACE,
         .minimum_bytes=8192u,
         .recommended_bytes=2048ull*1024u*1024u,
-        .maximum_bytes=(uint64_t)UINT32_MAX*4096u
+        /* Largest partition length expressible in 512-byte ABI units. */
+        .maximum_bytes=((uint64_t)UINT32_MAX + 1u)*4096u + 3584u
     };
     return IFS_FS_OK;
 }

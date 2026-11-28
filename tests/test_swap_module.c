@@ -24,6 +24,11 @@ static int wr(void *ctx,uint64_t at,const void *p,uint32_t n)
     if (fail_write && ++writes==fail_write) return -1;
     return pwrite(*(int *)ctx,p,n,(off_t)at)==(ssize_t)n ? 0 : -1;
 }
+static int write_8k(void *ctx,uint64_t at,const void *p,uint32_t n)
+{
+    CHECK(at % 8192u == 0u && n == 8192u);
+    return wr(ctx,at,p,n);
+}
 static int flush_fd(void *ctx) { return fsync(*(int *)ctx); }
 static void *allocate(void *ctx,size_t n) { (void)ctx; return malloc(n); }
 static void release(void *ctx,void *p) { (void)ctx; free(p); }
@@ -219,6 +224,46 @@ int main(void)
     CHECK(core->probe(&host,&variant)==IFS_FS_NOT_FOUND && variant==0u);
     CHECK(volume->format(&host,8192u,"RECOVERED",0u)==IFS_FS_OK);
     CHECK(core->probe(&host,&variant)==IFS_FS_OK && variant==8192u);
+    /* The smallest swap page occupies half an 8 KiB logical sector. The
+     * formatter may only change the first half, even on signature publish. */
+    {
+        IfsFsHostRuntimeV2 wide=host;
+        uint8_t witness[4096], observed[sizeof(witness)];
+        memset(witness,0x5a,sizeof(witness));
+        CHECK(pwrite(fd,witness,sizeof(witness),4096)==(ssize_t)sizeof(witness));
+        wide.logical_sector_bytes=wide.physical_sector_bytes=8192u;
+        wide.maximum_transfer_bytes=8192u;
+        wide.read_at=read_8k;
+        wide.write_at=write_8k;
+        CHECK(volume->format(&wide,4096u,"SUBSECTOR",0u)==IFS_FS_OK);
+        CHECK(core->probe(&wide,&variant)==IFS_FS_OK && variant==4096u);
+        CHECK(pread(fd,observed,sizeof(observed),4096)==(ssize_t)sizeof(observed));
+        CHECK(!memcmp(observed,witness,sizeof(witness)));
+    }
+    {
+        uint8_t tail[512], observed[sizeof(tail)], last[4];
+        const off_t tail_at=17u*4096u;
+        host.volume_bytes=(uint64_t)tail_at+sizeof(tail);
+        CHECK(ftruncate(fd,(off_t)host.volume_bytes)==0);
+        memset(tail,0x9d,sizeof(tail));
+        CHECK(pwrite(fd,tail,sizeof(tail),tail_at)==(ssize_t)sizeof(tail));
+        CHECK(volume->format(&host,4096u,"TAIL",0u)==IFS_FS_OK);
+        CHECK(core->probe(&host,&variant)==IFS_FS_OK && variant==4096u);
+        CHECK(pread(fd,last,sizeof(last),1028)==(ssize_t)sizeof(last));
+        CHECK(last[0]==16u && !last[1] && !last[2] && !last[3]);
+        CHECK(pread(fd,observed,sizeof(observed),tail_at)==(ssize_t)sizeof(observed));
+        CHECK(!memcmp(observed,tail,sizeof(tail)));
+        /* Formatting and probing only access the header. Model the complete
+         * 32-bit last-page boundary without allocating a multi-terabyte file. */
+        host.volume_bytes=(UINT64_C(1)<<32)*4096u;
+        CHECK(volume->format(&host,4096u,"MAX",0u)==IFS_FS_OK);
+        CHECK(core->probe(&host,&variant)==IFS_FS_OK && variant==4096u);
+        CHECK(pread(fd,last,sizeof(last),1028)==(ssize_t)sizeof(last));
+        CHECK(last[0]==255u && last[1]==255u && last[2]==255u && last[3]==255u);
+        host.volume_bytes+=4096u;
+        CHECK(volume->format(&host,4096u,"TOO_LARGE",0u)==IFS_FS_UNSUPPORTED);
+        CHECK(defaults.maximum_bytes==((UINT64_C(1)<<32)*4096u)+3584u);
+    }
     CHECK(close(fd)==0);
     return 0;
 }

@@ -45,10 +45,10 @@ add_custom_command(
  OUTPUT "${SWAP_GENERATED_PDF}"
  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/standalone/generate_manual.py"
          "${CMAKE_CURRENT_SOURCE_DIR}/VERSION"
-         "${CMAKE_CURRENT_SOURCE_DIR}/docs/Swap.pages"
+         "${CMAKE_CURRENT_SOURCE_DIR}/docs/Swap.pdfstreams"
          "${SWAP_GENERATED_PDF}"
  DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION"
-         "${CMAKE_CURRENT_SOURCE_DIR}/docs/Swap.pages"
+         "${CMAKE_CURRENT_SOURCE_DIR}/docs/Swap.pdfstreams"
          "${CMAKE_CURRENT_SOURCE_DIR}/standalone/manual.py"
          "${CMAKE_CURRENT_SOURCE_DIR}/standalone/generate_manual.py"
  VERBATIM)
