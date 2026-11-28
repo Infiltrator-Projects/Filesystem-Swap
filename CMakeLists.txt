@@ -27,6 +27,14 @@ target_include_directories(swap-driver PRIVATE
     "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(swap-driver PRIVATE InfiltratrCommon::Common)
 if(BUILD_TESTING)
+    find_package(Threads REQUIRED)
+    add_executable(swap-media-test tests/test_swap_media.c)
+    target_link_libraries(swap-media-test PRIVATE InfiltratrCommon::Common Threads::Threads ${CMAKE_DL_LIBS})
+    add_test(NAME swap-offline-maintenance-and-recovery
+             COMMAND swap-media-test $<TARGET_FILE:swap-driver>)
+    add_test(NAME swap-util-linux-interoperability
+             COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/foreign-swap.sh"
+                     $<TARGET_FILE:swap-media-test> $<TARGET_FILE:swap-driver>)
     add_executable(swap-native-test tests/test_swap_native.c native/swap_native.c)
     target_compile_definitions(swap-native-test PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64)
     target_include_directories(swap-native-test PRIVATE
