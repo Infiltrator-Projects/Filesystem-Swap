@@ -54,6 +54,10 @@ int swap_validate_pending(const IfsFsMediaTargetV2 *, uint32_t, const uint8_t *)
 int swap_pending(const uint8_t *);
 int swap_recover_pending(const IfsFsMediaTargetV2 *, uint64_t *);
 void swap_store(const SwapArea *, uint8_t *, uint32_t);
+static inline uint32_t swap_bitmap_byte(uint32_t slot, uint32_t byte_xor)
+{
+    return (slot / 8u) ^ byte_xor;
+}
 int swap_available(const SwapArea *, uint32_t);
 void swap_bit(SwapArea *, uint32_t, int);
 uint32_t swap_bitmap_limit(const SwapArea *);

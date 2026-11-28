@@ -47,6 +47,11 @@ static int format_choice(uint32_t index, IfsFsFormatChoiceV2 *choice)
     /* A host partition may include a final incomplete page. The bitmap's
      * highest bit is not addressable at every intermediate BE geometry. The
      * formatter rejects these geometries before writing. */
+    if (variant & SWAP_V0) {
+        uint32_t byte_xor = variant & SWAP_BE64 ? 7u : variant & SWAP_BE32 ? 3u : 0u;
+        while (swap_bitmap_byte((uint32_t)(units - 1), byte_xor) >= page - SWAP_MAGIC)
+            units -= 8;
+    }
     uint64_t capacity = units * page;
     uint64_t recommended = UINT64_C(2) * 1024 * 1024 * 1024;
     if (capacity < recommended) recommended = capacity;

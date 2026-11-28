@@ -88,13 +88,13 @@ uint32_t swap_bitmap_limit(const SwapArea *a)
 
 int swap_available(const SwapArea *a, uint32_t n)
 {
-    uint32_t byte = (n / 8u) ^ a->bitmap_xor;
+    uint32_t byte = swap_bitmap_byte(n, a->bitmap_xor);
     return byte < a->page - SWAP_MAGIC && ((a->header[byte] >> (n % 8u)) & 1);
 }
 
 void swap_bit(SwapArea *a, uint32_t n, int usable)
 {
-    uint32_t byte = (n / 8u) ^ a->bitmap_xor;
+    uint32_t byte = swap_bitmap_byte(n, a->bitmap_xor);
     uint8_t bit = (uint8_t)(1u << (n % 8u));
     if (byte >= a->page - SWAP_MAGIC) return;
     if (usable) a->header[byte] |= bit;
@@ -167,7 +167,7 @@ int swap_validate_pending(const IfsFsMediaTargetV2 *t, uint32_t page, const uint
             rc = parse_current(&a);
             if (rc == IFS_FS_OK && t->variant && t->variant != page && t->variant != a.variant)
                 rc = IFS_FS_NOT_FOUND;
-        } else rc = parse_bitmap(&a, t->variant, 1);
+        } else rc = parse_bitmap(&a, t->variant, 0);
     }
     swap_close(&a);
     return rc;
@@ -215,7 +215,10 @@ static int load_area(const IfsFsMediaTargetV2 *t, SwapArea *a, int writable,
         rc = IFS_FS_NOT_FOUND;
         if (t->variant && (t->variant & ~SWAP_LAYOUT_BITS) != a->page) continue;
         if (swap_pending(magic)) { rc = IFS_FS_CORRUPT; break; }
-        if (!memcmp(magic, current_magic, SWAP_MAGIC)) rc = parse_current(a);
+        if (!memcmp(magic, current_magic, SWAP_MAGIC)) {
+            if (t->variant & SWAP_V0) break;
+            rc = parse_current(a);
+        }
         else if (!memcmp(magic, legacy_magic, SWAP_MAGIC)) {
             if (t->variant && !(t->variant & SWAP_V0)) break;
             rc = parse_bitmap(a, t->variant, recognition);
