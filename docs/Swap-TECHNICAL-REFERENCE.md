@@ -1,5 +1,7 @@
 # Linux swap technical reference
 
+> **Current repository boundary — Linux swap version 1 (`SWAPSPACE2`).** This is the intended independent v1 paging-area provider, with supported byte orders and page sizes retained as native modes. Historical v0 bitmap media (`SWAP-SPACE`) now belong to [Filesystem-Swap0](https://github.com/Infiltrator-Projects/Filesystem-Swap0). The existing code, tests, packages and published documentation still describe or implement the combined v0/v1 engine with legacy `swap` / `SWAP.so` identity; source, fixture ownership, packaging and provider identity separation are pending. Previous combined-provider qualification does not certify the separated build. No ordinary file namespace or BOOT reader is applicable.
+
 ## 1. Paging areas and ownership
 
 Linux uses a swap partition or a sequence of disk extents belonging to a swap file as backing storage for memory pages. The area has one header at offset zero. The kernel tracks live slot references in memory. Paths, directories, file permissions and file extents belong to the outer filesystem when the area is a file. BOOT requires a file namespace and therefore skips this hosted provider.
